@@ -1,0 +1,16 @@
+{
+  "name": "Telefon Tamir Dükkânı",
+  "short_name": "Tamir Dükkânı",
+  "start_url": "oyun.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#070d1a",
+  "theme_color": "#070d1a",
+  "icons": [
+    {
+      "src": "https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f4f1.png",
+      "sizes": "72x72",
+      "type": "image/png"
+    }
+  ]
+}
