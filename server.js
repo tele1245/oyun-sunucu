@@ -1,264 +1,200 @@
-// Telefon Tamir Oyunu - Sunucu
-const http = require("http");
-const fs = require("fs");
-const crypto = require("crypto");
+const http=require("http"),fs=require("fs"),crypto=require("crypto");
+const PORT=process.env.PORT||3000, DOSYA=__dirname+"/veriler.json";
+const ADMIN="MertTech"; // admin paneli sadece bu hesapta
 
-const PORT = process.env.PORT || 3000;
-const VERI_DOSYASI = __dirname + "/veriler.json";
-
-const KATALOG = {
-  tornavida: { ad: "Daha Iyi Tornavida", fiyat: 50, tiklama: 5, saniye: 0 },
-  stajyer: { ad: "Stajyer", fiyat: 200, tiklama: 0, saniye: 2 },
-  tezgah: { ad: "Ikinci Tezgah", fiyat: 1000, tiklama: 20, saniye: 10 },
-  sube: { ad: "Sube Ac", fiyat: 10000, tiklama: 0, saniye: 100 },
-  fabrika: { ad: "Parca Fabrikasi", fiyat: 250000, tiklama: 500, saniye: 1000 },
-  mertphone: { ad: "MertPhone Markasi", fiyat: 1000000, tiklama: 5000, saniye: 5000 },
-  uydu: { ad: "Tamir Uydusu", fiyat: 50000000, tiklama: 100000, saniye: 200000 },
-  gezegen: { ad: "Gezegen Subesi", fiyat: 5000000000, tiklama: 10000000, saniye: 50000000 },
+const KATALOG={
+ tornavida:{ad:"Daha İyi Tornavida",aciklama:"Vidalar kendiliğinden açılıyor sanki.",fiyat:50,tiklama:1,saniye:0},
+ stajyer:{ad:"Stajyer",aciklama:"Çay da yapıyor, ekran da söküyor.",fiyat:200,tiklama:0,saniye:1},
+ acmaSeti:{ad:"Telefonu Açma Seti",aciklama:"Arka kapak açma aparatı. Batarya Değiştir işini açar.",fiyat:800,tiklama:3,saniye:0},
+ ekranDegistirme:{ad:"Ekran Değiştirme",aciklama:"Kırık ekranı beklemez, hemen değiştir.",fiyat:3000,tiklama:6,saniye:0},
+ bilgisayar:{ad:"Bilgisayar (PC)",aciklama:"Tezgâha PC kur. ROM At ve Resetle işlerini açar.",fiyat:10000,tiklama:3,saniye:8},
+ lehim:{ad:"Lehim İstasyonu",aciklama:"Anakartlar artık korkutmuyor.",fiyat:25000,tiklama:16,saniye:12},
+ sarjSoketi:{ad:"Şarj Soketi Değiştirme",aciklama:"Şarj olmuyor diyenler korksun.",fiyat:80000,tiklama:28,saniye:40},
+ yedekBatarya:{ad:"Yedek Batarya Stoğu",aciklama:"Şişmiş bataryalar korksun.",fiyat:200000,tiklama:0,saniye:110},
+ romServisi:{ad:"ROM Atma Servisi",aciklama:"Bilgisayardan ROM atmak artık rutin iş.",fiyat:600000,tiklama:55,saniye:0},
+ ikinciTezgah:{ad:"İkinci Tezgah",aciklama:"Aynı anda iki telefon, iki kat iş.",fiyat:1500000,tiklama:90,saniye:260},
+ hardReset:{ad:"Hard Reset / Format",aciklama:"Yazılım çökmüş telefonlara ustalık.",fiyat:4000000,tiklama:0,saniye:700},
+ anakart:{ad:"Anakart Tamiri",aciklama:"Çip değişimi, kısa devre onarımı.",fiyat:12000000,tiklama:260,saniye:0},
+ reklam:{ad:"Reklam Ver",aciklama:"Mahallede herkes dükkânı duydu.",fiyat:40000000,tiklama:0,saniye:2200},
+ buyukTezgah:{ad:"Büyük Ekran Tezgâhı",aciklama:"Tablet ve TV'ler için kocaman tezgâh.",fiyat:150000000,tiklama:0,saniye:7000},
+ sube:{ad:"Şube Aç",aciklama:"Artık tek dükkan yetmiyor.",fiyat:600000000,tiklama:0,saniye:20000},
+ servisMinibusu:{ad:"Servis Minibüsü",aciklama:"Evden al, tamir et, eve bırak.",fiyat:3000000000,tiklama:1800,saniye:0},
+ yedekParcaDeposu:{ad:"Yedek Parça Deposu",aciklama:"Ekran, batarya, anakart... dağ gibi stok.",fiyat:15000000000,tiklama:0,saniye:80000},
+ teknolojiMagazasi:{ad:"Teknoloji Mağazası Zinciri",aciklama:"Her şehirde bir noktan var.",fiyat:80000000000,tiklama:0,saniye:240000},
+ yedekParcaFabrikasi:{ad:"Yedek Parça Fabrikası",aciklama:"Ekranı, bataryayı artık kendin üretiyorsun.",fiyat:500000000000,tiklama:0,saniye:400000},
+ mertphone:{ad:"MertPhone Markası",aciklama:"Kendi telefon markanı çıkar.",fiyat:3000000000000,tiklama:50000,saniye:1000000},
+ holding:{ad:"Teknoloji Holdingi / MertTech Tower",aciklama:"Şehrin en yüksek kulesi senin.",fiyat:20000000000000,tiklama:0,saniye:5000000},
+ uzay:{ad:"Uzay İstasyonu Servisi",aciklama:"Astronotların telefonu mu bozuldu?",fiyat:100000000000000,tiklama:0,saniye:20000000}
 };
+const ISLER=[
+ {id:"telefon",ad:"Telefon Tamiri",tik:10,odul:100},
+ {id:"rom",ad:"ROM At",tik:15,odul:300},
+ {id:"reset",ad:"Resetle / Format At",tik:12,odul:250},
+ {id:"batarya",ad:"Batarya Değiştir",tik:14,odul:350},
+ {id:"ekran",ad:"Ekran Değiştir",tik:14,odul:400},
+ {id:"tablet",ad:"Tablet Tamiri",tik:18,odul:600},
+ {id:"pc",ad:"PC Tamiri",tik:22,odul:1000},
+ {id:"tv",ad:"TV Tamiri",tik:25,odul:1500}
+];
 
-// Musteri isleri: kac tiklama ister, ne kadar oder
-const ISLER = {
-  telefon: { ad: "Telefon Tamiri", tik: 5, odul: 150 },
-  tablet: { ad: "Tablet Tamiri", tik: 10, odul: 400 },
-  pc: { ad: "PC Tamiri", tik: 20, odul: 1200 },
-  tv: { ad: "TV Tamiri", tik: 35, odul: 3000 },
-  rom: { ad: "ROM Yukleme", tik: 15, odul: 900 },
-  batarya: { ad: "Batarya Degisimi", tik: 8, odul: 500 },
-};
-
-function fiyatHesapla(id, adet) {
-  return Math.round(KATALOG[id].fiyat * Math.pow(1.5, adet));
+function fiyat(id,adet){return Math.round(KATALOG[id].fiyat*Math.pow(1.15,adet));}
+function passAktif(o){return o.passTur==="sinirsiz"||(o.passBitis&&o.passBitis>Date.now());}
+function carpan(o){
+ let c=1+(o.yildiz||0)*0.1;
+ if(passAktif(o)&&(o.passTur==="passplus"||o.passTur==="sinirsiz"))c*=2;
+ return c;
 }
-function carpan(oyuncu) {
-  // Her yildiz +%10, Sinirsiz Pass Plus x2
-  return (1 + (oyuncu.yildiz || 0) * 0.1) * (oyuncu.passPlus ? 2 : 1);
-}
-function tiklamaDegeri(oyuncu) {
-  let deger = 10;
-  for (const id in oyuncu.yukseltmeler) deger += KATALOG[id].tiklama * oyuncu.yukseltmeler[id];
-  return Math.round(deger * carpan(oyuncu));
-}
-function saniyeDegeri(oyuncu) {
-  let deger = 0;
-  for (const id in oyuncu.yukseltmeler) deger += KATALOG[id].saniye * oyuncu.yukseltmeler[id];
-  return Math.round(deger * carpan(oyuncu));
-}
-function pasifKazancEkle(oyuncu) {
-  const simdi = Date.now();
-  const gecenSaniye = Math.min((simdi - (oyuncu.sonGorulme || simdi)) / 1000, 8 * 3600);
-  oyuncu.para += Math.floor(gecenSaniye * saniyeDegeri(oyuncu));
-  oyuncu.sonGorulme = simdi;
-}
-
-function verileriOku() {
-  try { return JSON.parse(fs.readFileSync(VERI_DOSYASI, "utf8")); }
-  catch { return { oyuncular: {} }; }
-}
-function verileriKaydet(v) { fs.writeFileSync(VERI_DOSYASI, JSON.stringify(v, null, 2)); }
-
-function sifreKaristir(sifre, tuz) { return crypto.scryptSync(sifre, tuz, 64).toString("hex"); }
-
-const oturumlar = {};
-function yeniToken() { return crypto.randomBytes(32).toString("hex"); }
-
-let bekleyenOyuncu = null;
-const maclar = {};
-const oyuncununMaci = {};
-
-function macDurumu(mac, ad) {
-  const rakip = mac.oyuncular.find((o) => o !== ad);
-  const kalan = Math.max(0, Math.ceil((mac.bitis - Date.now()) / 1000));
-  return {
-    macId: mac.id, rakip, kalanSaniye: kalan,
-    seninSkorun: mac.skorlar[ad], rakipSkoru: mac.skorlar[rakip],
-    bittiMi: kalan === 0,
-  };
-}
-function maciBitir(mac, veriler) {
-  if (mac.odulVerildi) return;
-  mac.odulVerildi = true;
-  const [a, b] = mac.oyuncular;
-  const kazanan = mac.skorlar[a] === mac.skorlar[b] ? null : (mac.skorlar[a] > mac.skorlar[b] ? a : b);
-  mac.kazanan = kazanan;
-  if (kazanan) {
-    veriler.oyuncular[kazanan].kupa += 10;
-    veriler.oyuncular[kazanan].para += 500;
-    const kaybeden = kazanan === a ? b : a;
-    veriler.oyuncular[kaybeden].kupa = Math.max(0, veriler.oyuncular[kaybeden].kupa - 3);
-  }
-  verileriKaydet(veriler);
+function tiklamaDegeri(o){let d=10;for(const id in o.yukseltmeler)if(KATALOG[id])d+=KATALOG[id].tiklama*o.yukseltmeler[id];return Math.round(d*carpan(o));}
+function saniyeDegeri(o){let d=0;for(const id in o.yukseltmeler)if(KATALOG[id])d+=KATALOG[id].saniye*o.yukseltmeler[id];return Math.round(d*carpan(o));}
+function pasif(o){const s=Date.now(),g=Math.min((s-(o.sonGorulme||s))/1000,8*3600);o.para+=Math.floor(g*saniyeDegeri(o));o.sonGorulme=s;}
+function oku(){try{return JSON.parse(fs.readFileSync(DOSYA,"utf8"));}catch{return{oyuncular:{}};}}
+function kaydet(v){fs.writeFileSync(DOSYA,JSON.stringify(v,null,2));}
+function karistir(s,t){return crypto.scryptSync(s,t,64).toString("hex");}
+function kodUret(v){let k;do{k="MT-"+crypto.randomBytes(3).toString("hex").toUpperCase();}while(Object.values(v.oyuncular).some(o=>o.takimKodu===k));return k;}
+function bilgi(o,v){
+ const takimUyeleri=v?Object.values(v.oyuncular).filter(x=>x.takim===o.takim).map(x=>x.ad):[o.ad];
+ return{ad:o.ad,para:o.para,yildiz:o.yildiz,tiklama:o.tiklama,acilisSayisi:o.acilisSayisi,
+ kupa:o.kupa,yukseltmeler:o.yukseltmeler,isSayisi:o.isSayisi||0,toplamKazanc:o.toplamKazanc||0,
+ passPlus:o.passTur==="sinirsiz",passTur:passAktif(o)?o.passTur:null,passBitis:o.passBitis||null,
+ takimKodu:o.takimKodu,takim:o.takim,takimUyeleri,admin:o.ad===ADMIN,
+ tiklamaDegeri:tiklamaDegeri(o),saniyeDegeri:saniyeDegeri(o)};
 }
 
-function cevapGonder(res, kod, nesne) {
-  res.writeHead(kod, { "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS" });
-  res.end(JSON.stringify(nesne));
-}
-function govdeOku(req) {
-  return new Promise((resolve) => {
-    let veri = "";
-    req.on("data", (p) => (veri += p));
-    req.on("end", () => { try { resolve(JSON.parse(veri || "{}")); } catch { resolve({}); } });
-  });
-}
-function oyuncuBilgisi(o) {
-  return { ad: o.ad, para: o.para, yildiz: o.yildiz, tiklama: o.tiklama,
-    acilisSayisi: o.acilisSayisi, kupa: o.kupa, yukseltmeler: o.yukseltmeler,
-    passPlus: !!o.passPlus, toplamKazanc: o.toplamKazanc || 0,
-    isSayisi: o.isSayisi || 0,
-    tiklamaDegeri: tiklamaDegeri(o), saniyeDegeri: saniyeDegeri(o) };
-}
+const oturumlar={};
+let bekleyen=null;const maclar={},oyuncununMaci={};
+function macDurumu(m,ad){const r=m.oyuncular.find(o=>o!==ad),k=Math.max(0,Math.ceil((m.bitis-Date.now())/1000));
+ return{rakip:r,kalanSaniye:k,seninSkorun:m.skorlar[ad],rakipSkoru:m.skorlar[r],bittiMi:k===0};}
+function maciBitir(m,v){if(m.odulVerildi)return;m.odulVerildi=true;const[a,b]=m.oyuncular;
+ m.kazanan=m.skorlar[a]===m.skorlar[b]?null:(m.skorlar[a]>m.skorlar[b]?a:b);
+ if(m.kazanan&&v.oyuncular[m.kazanan]){v.oyuncular[m.kazanan].kupa+=10;v.oyuncular[m.kazanan].para+=500;
+  const kay=m.kazanan===a?b:a;if(v.oyuncular[kay])v.oyuncular[kay].kupa=Math.max(0,v.oyuncular[kay].kupa-3);}
+ kaydet(v);}
 
-const sunucu = http.createServer(async (req, res) => {
-  const yol = req.url;
-  if (req.method === "OPTIONS") return cevapGonder(res, 200, {});
-  if (req.method === "GET" && yol === "/") return cevapGonder(res, 200, { mesaj: "Telefon Tamir sunucusu calisiyor" });
+function cevap(res,kod,nesne){res.writeHead(kod,{"Content-Type":"application/json; charset=utf-8",
+ "Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type, Authorization",
+ "Access-Control-Allow-Methods":"GET, POST, OPTIONS"});res.end(JSON.stringify(nesne));}
+function govde(req){return new Promise(r=>{let d="";req.on("data",p=>d+=p);
+ req.on("end",()=>{try{r(JSON.parse(d||"{}"));}catch{r({});}});});}
 
-  if (req.method === "POST" && yol === "/kayit") {
-    const { ad, sifre } = await govdeOku(req);
-    if (!ad || !sifre || sifre.length < 4)
-      return cevapGonder(res, 400, { hata: "Ad ve en az 4 harfli sifre lazim" });
-    const veriler = verileriOku();
-    if (veriler.oyuncular[ad]) return cevapGonder(res, 400, { hata: "Bu ad alinmis" });
-    const tuz = crypto.randomBytes(16).toString("hex");
-    veriler.oyuncular[ad] = { ad, tuz, sifreHash: sifreKaristir(sifre, tuz),
-      para: 0, yildiz: 0, tiklama: 0, acilisSayisi: 0, kupa: 0,
-      yukseltmeler: {}, passPlus: false, toplamKazanc: 0, isSayisi: 0,
-      sonGorulme: Date.now(), kayitTarihi: new Date().toISOString() };
-    verileriKaydet(veriler);
-    return cevapGonder(res, 200, { mesaj: "Kayit oldun, simdi giris yap" });
-  }
+http.createServer(async(req,res)=>{
+ const yol=req.url;
+ if(req.method==="OPTIONS")return cevap(res,200,{});
+ if(req.method==="GET"&&yol==="/")return cevap(res,200,{mesaj:"Telefon Tamir sunucusu calisiyor"});
 
-  if (req.method === "POST" && yol === "/giris") {
-    const { ad, sifre } = await govdeOku(req);
-    const veriler = verileriOku();
-    const oyuncu = veriler.oyuncular[ad];
-    if (!oyuncu || sifreKaristir(sifre || "", oyuncu.tuz) !== oyuncu.sifreHash)
-      return cevapGonder(res, 401, { hata: "Ad veya sifre yanlis" });
-    oyuncu.acilisSayisi += 1;
-    pasifKazancEkle(oyuncu);
-    verileriKaydet(veriler);
-    const token = yeniToken();
-    oturumlar[token] = ad;
-    return cevapGonder(res, 200, { token, oyuncu: oyuncuBilgisi(oyuncu) });
-  }
+ if(req.method==="POST"&&yol==="/kayit"){
+  const{ad,sifre}=await govde(req);
+  if(!ad||!sifre||sifre.length<4)return cevap(res,400,{hata:"Ad ve en az 4 harfli şifre lazım"});
+  const v=oku();if(v.oyuncular[ad])return cevap(res,400,{hata:"Bu ad alınmış"});
+  const tuz=crypto.randomBytes(16).toString("hex"),kod=kodUret(v);
+  v.oyuncular[ad]={ad,tuz,sifreHash:karistir(sifre,tuz),para:0,yildiz:0,tiklama:0,
+   acilisSayisi:0,kupa:0,yukseltmeler:{},isSayisi:0,toplamKazanc:0,passTur:null,passBitis:null,
+   takimKodu:kod,takim:kod,banli:false,sonGorulme:Date.now()};
+  kaydet(v);return cevap(res,200,{mesaj:"Kayıt oldun, şimdi giriş yap"});
+ }
+ if(req.method==="POST"&&yol==="/giris"){
+  const{ad,sifre}=await govde(req),v=oku(),o=v.oyuncular[ad];
+  if(!o||karistir(sifre||"",o.tuz)!==o.sifreHash)return cevap(res,401,{hata:"Ad veya şifre yanlış"});
+  if(o.banli)return cevap(res,403,{hata:"Hesabın banlanmış"});
+  if(!o.takimKodu){o.takimKodu=kodUret(v);o.takim=o.takimKodu;}
+  o.acilisSayisi+=1;pasif(o);kaydet(v);
+  const t=crypto.randomBytes(32).toString("hex");oturumlar[t]=ad;
+  return cevap(res,200,{token:t,oyuncu:bilgi(o,v)});
+ }
 
-  const token = (req.headers.authorization || "").replace("Bearer ", "");
-  const oyuncuAdi = oturumlar[token];
-  if (!oyuncuAdi) return cevapGonder(res, 401, { hata: "Once giris yap" });
-  const veriler = verileriOku();
-  const oyuncu = veriler.oyuncular[oyuncuAdi];
-  pasifKazancEkle(oyuncu);
+ const ad=oturumlar[(req.headers.authorization||"").replace("Bearer ","")];
+ if(!ad)return cevap(res,401,{hata:"Önce giriş yap"});
+ const v=oku(),o=v.oyuncular[ad];
+ if(!o)return cevap(res,401,{hata:"Hesap bulunamadı"});
+ if(o.banli)return cevap(res,403,{hata:"Hesabın banlanmış"});
+ pasif(o);
 
-  if (req.method === "GET" && yol === "/ben") {
-    verileriKaydet(veriler);
-    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu) });
-  }
+ if(req.method==="GET"&&yol==="/ben"){kaydet(v);return cevap(res,200,{oyuncu:bilgi(o,v)});}
+ if(req.method==="POST"&&yol==="/tikla"){o.tiklama+=1;const k=tiklamaDegeri(o);
+  o.para+=k;o.toplamKazanc=(o.toplamKazanc||0)+k;kaydet(v);
+  return cevap(res,200,{oyuncu:bilgi(o,v)});}
+ if(req.method==="GET"&&yol==="/yukseltmeler"){
+  return cevap(res,200,{liste:Object.keys(KATALOG).map(id=>({id,ad:KATALOG[id].ad,
+   aciklama:KATALOG[id].aciklama,adet:o.yukseltmeler[id]||0,
+   fiyat:fiyat(id,o.yukseltmeler[id]||0),tiklama:KATALOG[id].tiklama,saniye:KATALOG[id].saniye}))});}
+ if(req.method==="POST"&&yol==="/satin-al"){
+  const{id}=await govde(req);if(!KATALOG[id])return cevap(res,400,{hata:"Böyle bir yükseltme yok"});
+  const adet=o.yukseltmeler[id]||0,f=fiyat(id,adet);
+  if(o.para<f)return cevap(res,400,{hata:"Paran yetmiyor"});
+  o.para-=f;o.yukseltmeler[id]=adet+1;kaydet(v);
+  return cevap(res,200,{oyuncu:bilgi(o,v)});}
+ if(req.method==="GET"&&yol==="/isler")return cevap(res,200,{liste:ISLER});
+ if(req.method==="POST"&&yol==="/is-bitir"){
+  const{is}=await govde(req),bul=ISLER.find(i=>i.id===is);
+  if(!bul)return cevap(res,400,{hata:"Böyle bir iş yok"});
+  const odul=Math.round(bul.odul*carpan(o)*(1+saniyeDegeri(o)/10000));
+  o.para+=odul;o.toplamKazanc=(o.toplamKazanc||0)+odul;o.isSayisi=(o.isSayisi||0)+1;kaydet(v);
+  return cevap(res,200,{odul,oyuncu:bilgi(o,v)});}
+ if(req.method==="POST"&&yol==="/pass-plus"){
+  if(o.passTur==="sinirsiz")return cevap(res,400,{hata:"Zaten Sınırsız Pass Plus'ın var"});
+  if(o.para<500000000)return cevap(res,400,{hata:"Sınırsız Pass Plus 500 Mn TL"});
+  o.para-=500000000;o.passTur="sinirsiz";o.passBitis=null;kaydet(v);
+  return cevap(res,200,{oyuncu:bilgi(o,v)});}
+ if(req.method==="POST"&&yol==="/prestij"){
+  if(o.para<1000000)return cevap(res,400,{hata:"Prestij için 1 Mn TL lazım"});
+  const yeni=Math.max(1,Math.floor(Math.sqrt(o.para/1000000)));
+  o.yildiz+=yeni;o.para=0;o.yukseltmeler={};kaydet(v);
+  return cevap(res,200,{yeniYildiz:yeni,oyuncu:bilgi(o,v)});}
 
-  if (req.method === "POST" && yol === "/tikla") {
-    oyuncu.tiklama += 1;
-    const kazanc = tiklamaDegeri(oyuncu);
-    oyuncu.para += kazanc;
-    oyuncu.toplamKazanc = (oyuncu.toplamKazanc || 0) + kazanc;
-    verileriKaydet(veriler);
-    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu) });
-  }
+ // Takım kodu: kodunu yazan senin takımına girer, arkadaş ekleme yok
+ if(req.method==="POST"&&yol==="/takima-katil"){
+  const{kod}=await govde(req);
+  const sahip=Object.values(v.oyuncular).find(x=>x.takimKodu===(kod||"").trim().toUpperCase());
+  if(!sahip)return cevap(res,404,{hata:"Böyle bir takım kodu yok"});
+  o.takim=sahip.takimKodu;kaydet(v);
+  return cevap(res,200,{oyuncu:bilgi(o,v)});}
+ if(req.method==="POST"&&yol==="/takimdan-ayril"){o.takim=o.takimKodu;kaydet(v);
+  return cevap(res,200,{oyuncu:bilgi(o,v)});}
 
-  // Musteri isi bitirince odul sunucudan gelir
-  if (req.method === "POST" && yol === "/is-bitir") {
-    const { is } = await govdeOku(req);
-    if (!ISLER[is]) return cevapGonder(res, 400, { hata: "Boyle bir is yok" });
-    const odul = Math.round(ISLER[is].odul * carpan(oyuncu));
-    oyuncu.para += odul;
-    oyuncu.toplamKazanc = (oyuncu.toplamKazanc || 0) + odul;
-    oyuncu.isSayisi = (oyuncu.isSayisi || 0) + 1;
-    verileriKaydet(veriler);
-    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu), odul });
-  }
-  if (req.method === "GET" && yol === "/isler") {
-    return cevapGonder(res, 200, { liste: Object.keys(ISLER).map((id) => ({
-      id, ad: ISLER[id].ad, tik: ISLER[id].tik,
-      odul: Math.round(ISLER[id].odul * carpan(oyuncu)) })) });
-  }
+ // VS Hızlı Katıl: sunucuda bekleyen başka biriyle eşleşirsin
+ if(req.method==="POST"&&(yol==="/vs-hizli"||yol==="/vs-bul")){
+  const mevcut=maclar[oyuncununMaci[ad]];
+  if(mevcut&&Date.now()<mevcut.bitis)
+   return cevap(res,200,{durum:"mactasin",mac:macDurumu(mevcut,ad)});
+  if(bekleyen&&bekleyen!==ad&&v.oyuncular[bekleyen]&&!v.oyuncular[bekleyen].banli){
+   const m={id:crypto.randomBytes(4).toString("hex"),oyuncular:[bekleyen,ad],
+    skorlar:{[bekleyen]:0,[ad]:0},bitis:Date.now()+15000,odulVerildi:false};
+   maclar[m.id]=m;oyuncununMaci[bekleyen]=m.id;oyuncununMaci[ad]=m.id;bekleyen=null;
+   return cevap(res,200,{durum:"mac-basladi",mac:macDurumu(m,ad)});}
+  bekleyen=ad;return cevap(res,200,{durum:"rakip-bekleniyor"});}
+ if(req.method==="POST"&&yol==="/vs-tikla"){
+  const m=maclar[oyuncununMaci[ad]];if(!m)return cevap(res,400,{hata:"Maçta değilsin"});
+  if(Date.now()<m.bitis)m.skorlar[ad]+=1;else maciBitir(m,v);
+  return cevap(res,200,{mac:macDurumu(m,ad),kazanan:m.kazanan||null});}
+ if(req.method==="GET"&&yol==="/vs-durum"){
+  const m=maclar[oyuncununMaci[ad]];
+  if(!m)return cevap(res,200,{durum:bekleyen===ad?"rakip-bekleniyor":"macta-degilsin"});
+  if(Date.now()>=m.bitis)maciBitir(m,v);
+  return cevap(res,200,{durum:"mactasin",mac:macDurumu(m,ad),kazanan:m.kazanan||null});}
 
-  if (req.method === "GET" && yol === "/yukseltmeler") {
-    const liste = Object.keys(KATALOG).map((id) => ({
-      id, ad: KATALOG[id].ad, adet: oyuncu.yukseltmeler[id] || 0,
-      fiyat: fiyatHesapla(id, oyuncu.yukseltmeler[id] || 0),
-      tiklama: KATALOG[id].tiklama, saniye: KATALOG[id].saniye,
-    }));
-    return cevapGonder(res, 200, { liste, para: oyuncu.para });
-  }
+ // Admin paneli: sadece MertTech
+ if(yol.startsWith("/admin/")){
+  if(ad!==ADMIN)return cevap(res,403,{hata:"Admin değilsin"});
+  if(req.method==="GET"&&yol==="/admin/oyuncular")
+   return cevap(res,200,{liste:Object.values(v.oyuncular).map(x=>({ad:x.ad,para:x.para,
+    kupa:x.kupa,yildiz:x.yildiz,banli:!!x.banli,passTur:passAktif(x)?x.passTur:null,
+    takimKodu:x.takimKodu}))});
+  const g=await govde(req),hedef=v.oyuncular[g.ad];
+  if(!hedef)return cevap(res,404,{hata:"Böyle bir oyuncu yok"});
+  if(yol==="/admin/para-gonder"){
+   const miktar=Number(g.miktar);if(!miktar)return cevap(res,400,{hata:"Miktar yaz"});
+   hedef.para=Math.max(0,hedef.para+miktar);}
+  else if(yol==="/admin/pass-gonder"){
+   if(g.tur==="kaldir"){hedef.passTur=null;hedef.passBitis=null;}
+   else if(g.tur==="pass"){hedef.passTur="pass";hedef.passBitis=Date.now()+5*60000;}
+   else if(g.tur==="passplus"){hedef.passTur="passplus";hedef.passBitis=Date.now()+15*60000;}
+   else if(g.tur==="altin"){hedef.passTur="passplus";hedef.passBitis=Date.now()+30*60000;}
+   else if(g.tur==="sinirsiz"){hedef.passTur="sinirsiz";hedef.passBitis=null;}
+   else return cevap(res,400,{hata:"Pass türü yanlış"});}
+  else if(yol==="/admin/ban"){hedef.banli=!!g.banli;
+   if(hedef.banli)for(const t in oturumlar)if(oturumlar[t]===hedef.ad)delete oturumlar[t];}
+  else return cevap(res,404,{hata:"Böyle bir admin yolu yok"});
+  kaydet(v);return cevap(res,200,{mesaj:"Oldu",oyuncu:bilgi(o,v)});
+ }
 
-  if (req.method === "POST" && yol === "/satin-al") {
-    const { id } = await govdeOku(req);
-    if (!KATALOG[id]) return cevapGonder(res, 400, { hata: "Boyle bir yukseltme yok" });
-    const adet = oyuncu.yukseltmeler[id] || 0;
-    const fiyat = fiyatHesapla(id, adet);
-    if (oyuncu.para < fiyat) return cevapGonder(res, 400, { hata: "Paran yetmiyor", fiyat });
-    oyuncu.para -= fiyat;
-    oyuncu.yukseltmeler[id] = adet + 1;
-    verileriKaydet(veriler);
-    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu) });
-  }
-
-  // Sinirsiz Pass Plus: 100.000 TL, kazanc x2, otomatik is yapar
-  if (req.method === "POST" && yol === "/pass-plus") {
-    if (oyuncu.passPlus) return cevapGonder(res, 400, { hata: "Zaten Pass Plus var" });
-    if (oyuncu.para < 100000) return cevapGonder(res, 400, { hata: "100.000 TL lazim" });
-    oyuncu.para -= 100000;
-    oyuncu.passPlus = true;
-    verileriKaydet(veriler);
-    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu) });
-  }
-
-  // Prestij: 1.000.000 TL'ye ulasinca sifirlan, yildiz kazan
-  if (req.method === "POST" && yol === "/prestij") {
-    if (oyuncu.para < 1000000) return cevapGonder(res, 400, { hata: "Prestij icin 1.000.000 TL lazim" });
-    const yeniYildiz = Math.floor(Math.sqrt(oyuncu.para / 1000000)) * 10;
-    oyuncu.yildiz = (oyuncu.yildiz || 0) + yeniYildiz;
-    oyuncu.para = 0;
-    oyuncu.yukseltmeler = {};
-    verileriKaydet(veriler);
-    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu), yeniYildiz });
-  }
-
-  if (req.method === "POST" && yol === "/vs-bul") {
-    if (oyuncununMaci[oyuncuAdi] && maclar[oyuncununMaci[oyuncuAdi]] &&
-        Date.now() < maclar[oyuncununMaci[oyuncuAdi]].bitis)
-      return cevapGonder(res, 200, { durum: "mactasin", mac: macDurumu(maclar[oyuncununMaci[oyuncuAdi]], oyuncuAdi) });
-    if (bekleyenOyuncu && bekleyenOyuncu !== oyuncuAdi) {
-      const mac = { id: yeniToken().slice(0, 8), oyuncular: [bekleyenOyuncu, oyuncuAdi],
-        skorlar: { [bekleyenOyuncu]: 0, [oyuncuAdi]: 0 }, bitis: Date.now() + 15000, odulVerildi: false };
-      maclar[mac.id] = mac;
-      oyuncununMaci[bekleyenOyuncu] = mac.id;
-      oyuncununMaci[oyuncuAdi] = mac.id;
-      bekleyenOyuncu = null;
-      return cevapGonder(res, 200, { durum: "mac-basladi", mac: macDurumu(mac, oyuncuAdi) });
-    }
-    bekleyenOyuncu = oyuncuAdi;
-    return cevapGonder(res, 200, { durum: "rakip-bekleniyor" });
-  }
-
-  if (req.method === "POST" && yol === "/vs-tikla") {
-    const mac = maclar[oyuncununMaci[oyuncuAdi]];
-    if (!mac) return cevapGonder(res, 400, { hata: "Macta degilsin" });
-    if (Date.now() < mac.bitis) mac.skorlar[oyuncuAdi] += 1;
-    else maciBitir(mac, veriler);
-    return cevapGonder(res, 200, { mac: macDurumu(mac, oyuncuAdi), kazanan: mac.kazanan || null });
-  }
-
-  if (req.method === "GET" && yol === "/vs-durum") {
-    const mac = maclar[oyuncununMaci[oyuncuAdi]];
-    if (!mac) return cevapGonder(res, 200, { durum: bekleyenOyuncu === oyuncuAdi ? "rakip-bekleniyor" : "macta-degilsin" });
-    if (Date.now() >= mac.bitis) maciBitir(mac, veriler);
-    return cevapGonder(res, 200, { durum: "mactasin", mac: macDurumu(mac, oyuncuAdi), kazanan: mac.kazanan || null });
-  }
-
-  return cevapGonder(res, 404, { hata: "Boyle bir yol yok" });
-});
-
-sunucu.listen(PORT, () => console.log("Sunucu calisiyor: http://localhost:" + PORT));
+ return cevap(res,404,{hata:"Böyle bir yol yok"});
+}).listen(PORT,()=>console.log("Sunucu calisiyor: "+PORT));
