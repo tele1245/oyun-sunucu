@@ -95,4 +95,106 @@ return{ad:o.ad,para:o.para,yildiz:o.yildiz,tiklama:o.tiklama,toplamKazanc:o.topl
 acilisSayisi:o.acilisSayisi,kupa:o.kupa,yukseltmeler:o.yukseltmeler,
 tiklamaDegeri:tiklamaDegeri(o),saniyeDegeri:saniyeDegeri(o),takimKodu:o.takimKodu,
 takimUyeleri:Object.values(veriler.oyuncular).filter(x=>x.takimKodu===o.takimKodu).map(x=>x.ad),
-passTur:passAktif(o),admin:o.ad.toLowerCase()===ADMIN_ADI.toLowerCase()};}
+passTur:passAktif(o),admin:o.ad.toLowerCase()===
+const oturumlar={};
+let bekleyenOyuncu=null;
+const maclar={},oyuncununMaci={};
+function macDurumu(mac,ad){
+const rakip=mac.oyuncular.find(o=>o!==ad);
+const kalan=Math.max(0,Math.ceil((mac.bitis-Date.now())/1000));
+return{macId:mac.id,rakip,kalanSaniye:kalan,seninSkorun:mac.skorlar[ad],
+rakipSkoru:mac.skorlar[rakip],bittiMi:kalan===0};}
+function maciBitir(mac){
+if(mac.odulVerildi)return;
+mac.odulVerildi=true;
+const[a,b]=mac.oyuncular;
+const kazanan=mac.skorlar[a]===mac.skorlar[b]?null:(mac.skorlar[a]>mac.skorlar[b]?a:b);
+mac.kazanan=kazanan;
+if(kazanan){
+const k=veriler.oyuncular[kazanan],y=veriler.oyuncular[kazanan===a?b:a];
+k.kupa+=10;k.para+=500;k.toplamKazanc+=500;
+y.kupa=Math.max(0,y.kupa-3);
+kaydet(k);kaydet(y);}}
+function cevapGonder(res,kod,nesne){
+res.writeHead(kod,{"Content-Type":"application/json; charset=utf-8",
+"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type, Authorization",
+"Access-Control-Allow-Methods":"GET, POST, OPTIONS"});
+res.end(JSON.stringify(nesne));}
+function govdeOku(req){
+return new Promise(r=>{let v="";req.on("data",p=>v+=p);
+req.on("end",()=>{try{r(JSON.parse(v||"{}"));}catch{r({});}});});}
+const sunucu=http.createServer(async(req,res)=>{
+const yol=req.url;
+if(req.method==="OPTIONS")return cevapGonder(res,200,{});
+if(req.method==="GET"&&yol==="/")
+return cevapGonder(res,200,{mesaj:"Telefon Tamir sunucusu calisiyor",
+kasa:koleksiyon?"bagli":"bagli degil",oyuncuSayisi:Object.keys(veriler.oyuncular).length});
+if(req.method==="POST"&&yol==="/kayit"){
+const{ad,sifre}=await govdeOku(req);
+if(!ad||!sifre||sifre.length<4)
+return cevapGonder(res,400,{hata:"Ad ve en az 4 harfli sifre lazim"});
+if(veriler.oyuncular[ad])return cevapGonder(res,400,{hata:"Bu ad alinmis"});
+const tuz=crypto.randomBytes(16).toString("hex");
+veriler.oyuncular[ad]={ad,tuz,sifreHash:sifreKaristir(sifre,tuz),para:0,yildiz:0,
+tiklama:0,toplamKazanc:0,acilisSayisi:0,kupa:0,yukseltmeler:{},
+sonGorulme:Date.now(),takimKodu:yeniKod(),passTur:null,passBitis:null,banli:false,
+kayitTarihi:new Date().toISOString()};
+kaydet(veriler.oyuncular[ad]);
+return cevapGonder(res,200,{mesaj:"Kayit oldun, simdi giris yap"});}
+if(req.method==="POST"&&yol==="/giris"){
+const{ad,sifre}=await govdeOku(req);
+const o=veriler.oyuncular[ad];
+if(!o||sifreKaristir(sifre||"",o.tuz)!==o.sifreHash)
+return cevapGonder(res,401,{hata:"Ad veya sifre yanlis"});
+if(o.banli)return cevapGonder(res,403,{hata:"Hesabin banlanmis"});
+o.acilisSayisi+=1;pasifKazancEkle(o);kaydet(o);
+const token=crypto.randomBytes(32).toString("hex");
+oturumlar[token]=ad;
+return cevapGonder(res,200,{token,oyuncu:oyuncuBilgisi(o)});}
+const token=(req.headers.authorization||"").replace("Bearer ","");
+const oyuncuAdi=oturumlar[token];
+if(!oyuncuAdi)return cevapGonder(res,401,{hata:"Once giris yap"});
+const oyuncu=veriler.oyuncular[oyuncuAdi];
+if(!oyuncu)return cevapGonder(res,401,{hata:"Once giris yap"});
+if(oyuncu.banli)return cevapGonder(res,403,{hata:"Hesabin banlanmis"});
+pasifKazancEkle(oyuncu);
+const adminMi=oyuncuAdi.toLowerCase()===ADMIN_ADI.toLowerCase();
+if(req.method==="GET"&&yol==="/ben"){kaydet(oyuncu);
+return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});}
+if(req.method==="POST"&&yol==="/tikla"){
+oyuncu.tiklama+=1;
+const k=tiklamaDegeri(oyuncu);
+oyuncu.para+=k;oyuncu.toplamKazanc+=k;kaydet(oyuncu);
+return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});}
+if(req.method==="GET"&&yol==="/yukseltmeler"){
+const liste=Object.keys(KATALOG).map(id=>({id,ad:KATALOG[id].ad,
+aciklama:KATALOG[id].aciklama,adet:oyuncu.yukseltmeler[id]||0,
+fiyat:fiyatHesapla(id,oyuncu.yukseltmeler[id]||0),
+tiklama:KATALOG[id].tiklama,saniye:KATALOG[id].saniye}));
+return cevapGonder(res,200,{liste,para:oyuncu.para});}
+if(req.method==="POST"&&yol==="/satin-al"){
+const{id}=await govdeOku(req);
+if(!KATALOG[id])return cevapGonder(res,400,{hata:"Boyle bir yukseltme yok"});
+const adet=oyuncu.yukseltmeler[id]||0,fiyat=fiyatHesapla(id,adet);
+if(oyuncu.para<fiyat)return cevapGonder(res,400,{hata:"Paran yetmiyor",fiyat});
+oyuncu.para-=fiyat;oyuncu.yukseltmeler[id]=adet+1;kaydet(oyuncu);
+return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});}
+if(req.method==="GET"&&yol==="/isler")
+return cevapGonder(res,200,{liste:ISLER});
+if(req.method==="POST"&&yol==="/is-bitir"){
+const{is}=await govdeOku(req);
+const bulunan=ISLER.find(i=>i.id===is);
+if(!bulunan)return cevapGonder(res,400,{hata:"Boyle bir is yok"});
+const odul=Math.floor(bulunan.odul*carpan(oyuncu));
+oyuncu.para+=odul;oyuncu.toplamKazanc+=odul;kaydet(oyuncu);
+return cevapGonder(res,200,{odul,oyuncu:oyuncuBilgisi(oyuncu)});}
+if(req.method==="POST"&&yol==="/pass-plus"){
+if(passAktif(oyuncu)==="sinirsiz")return cevapGonder(res,400,{hata:"Zaten sinirsiz passin var"});
+if(oyuncu.para<500000000)return cevapGonder(res,400,{hata:"Paran yetmiyor, 500 Mn TL lazim"});
+oyuncu.para-=500000000;oyuncu.passTur="sinirsiz";oyuncu.passBitis=null;kaydet(oyuncu);
+return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});}
+if(req.method==="POST"&&yol==="/prestij"){
+if(oyuncu.para<1000000)return cevapGonder(res,400,{hata:"Prestij icin 1 Mn TL lazim"});
+const yeni=Math.max(1,Math.floor(Math.sqrt(oyuncu.para/1000000)));
+oyuncu.yildiz+=yeni;oyuncu.para=0;oyuncu.yukseltmeler={};kaydet(oyuncu);
+return cevapGonder(res,200,{yeniYildiz:yeni,oyuncu:oyuncuBilgisi(oyuncu)});}
