@@ -11,21 +11,38 @@ const KATALOG = {
   stajyer: { ad: "Stajyer", fiyat: 200, tiklama: 0, saniye: 2 },
   tezgah: { ad: "Ikinci Tezgah", fiyat: 1000, tiklama: 20, saniye: 10 },
   sube: { ad: "Sube Ac", fiyat: 10000, tiklama: 0, saniye: 100 },
+  fabrika: { ad: "Parca Fabrikasi", fiyat: 250000, tiklama: 500, saniye: 1000 },
   mertphone: { ad: "MertPhone Markasi", fiyat: 1000000, tiklama: 5000, saniye: 5000 },
+  uydu: { ad: "Tamir Uydusu", fiyat: 50000000, tiklama: 100000, saniye: 200000 },
+  gezegen: { ad: "Gezegen Subesi", fiyat: 5000000000, tiklama: 10000000, saniye: 50000000 },
+};
+
+// Musteri isleri: kac tiklama ister, ne kadar oder
+const ISLER = {
+  telefon: { ad: "Telefon Tamiri", tik: 5, odul: 150 },
+  tablet: { ad: "Tablet Tamiri", tik: 10, odul: 400 },
+  pc: { ad: "PC Tamiri", tik: 20, odul: 1200 },
+  tv: { ad: "TV Tamiri", tik: 35, odul: 3000 },
+  rom: { ad: "ROM Yukleme", tik: 15, odul: 900 },
+  batarya: { ad: "Batarya Degisimi", tik: 8, odul: 500 },
 };
 
 function fiyatHesapla(id, adet) {
   return Math.round(KATALOG[id].fiyat * Math.pow(1.5, adet));
 }
+function carpan(oyuncu) {
+  // Her yildiz +%10, Sinirsiz Pass Plus x2
+  return (1 + (oyuncu.yildiz || 0) * 0.1) * (oyuncu.passPlus ? 2 : 1);
+}
 function tiklamaDegeri(oyuncu) {
   let deger = 10;
   for (const id in oyuncu.yukseltmeler) deger += KATALOG[id].tiklama * oyuncu.yukseltmeler[id];
-  return deger;
+  return Math.round(deger * carpan(oyuncu));
 }
 function saniyeDegeri(oyuncu) {
   let deger = 0;
   for (const id in oyuncu.yukseltmeler) deger += KATALOG[id].saniye * oyuncu.yukseltmeler[id];
-  return deger;
+  return Math.round(deger * carpan(oyuncu));
 }
 function pasifKazancEkle(oyuncu) {
   const simdi = Date.now();
@@ -90,6 +107,8 @@ function govdeOku(req) {
 function oyuncuBilgisi(o) {
   return { ad: o.ad, para: o.para, yildiz: o.yildiz, tiklama: o.tiklama,
     acilisSayisi: o.acilisSayisi, kupa: o.kupa, yukseltmeler: o.yukseltmeler,
+    passPlus: !!o.passPlus, toplamKazanc: o.toplamKazanc || 0,
+    isSayisi: o.isSayisi || 0,
     tiklamaDegeri: tiklamaDegeri(o), saniyeDegeri: saniyeDegeri(o) };
 }
 
@@ -107,7 +126,8 @@ const sunucu = http.createServer(async (req, res) => {
     const tuz = crypto.randomBytes(16).toString("hex");
     veriler.oyuncular[ad] = { ad, tuz, sifreHash: sifreKaristir(sifre, tuz),
       para: 0, yildiz: 0, tiklama: 0, acilisSayisi: 0, kupa: 0,
-      yukseltmeler: {}, sonGorulme: Date.now(), kayitTarihi: new Date().toISOString() };
+      yukseltmeler: {}, passPlus: false, toplamKazanc: 0, isSayisi: 0,
+      sonGorulme: Date.now(), kayitTarihi: new Date().toISOString() };
     verileriKaydet(veriler);
     return cevapGonder(res, 200, { mesaj: "Kayit oldun, simdi giris yap" });
   }
@@ -140,9 +160,28 @@ const sunucu = http.createServer(async (req, res) => {
 
   if (req.method === "POST" && yol === "/tikla") {
     oyuncu.tiklama += 1;
-    oyuncu.para += tiklamaDegeri(oyuncu);
+    const kazanc = tiklamaDegeri(oyuncu);
+    oyuncu.para += kazanc;
+    oyuncu.toplamKazanc = (oyuncu.toplamKazanc || 0) + kazanc;
     verileriKaydet(veriler);
     return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu) });
+  }
+
+  // Musteri isi bitirince odul sunucudan gelir
+  if (req.method === "POST" && yol === "/is-bitir") {
+    const { is } = await govdeOku(req);
+    if (!ISLER[is]) return cevapGonder(res, 400, { hata: "Boyle bir is yok" });
+    const odul = Math.round(ISLER[is].odul * carpan(oyuncu));
+    oyuncu.para += odul;
+    oyuncu.toplamKazanc = (oyuncu.toplamKazanc || 0) + odul;
+    oyuncu.isSayisi = (oyuncu.isSayisi || 0) + 1;
+    verileriKaydet(veriler);
+    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu), odul });
+  }
+  if (req.method === "GET" && yol === "/isler") {
+    return cevapGonder(res, 200, { liste: Object.keys(ISLER).map((id) => ({
+      id, ad: ISLER[id].ad, tik: ISLER[id].tik,
+      odul: Math.round(ISLER[id].odul * carpan(oyuncu)) })) });
   }
 
   if (req.method === "GET" && yol === "/yukseltmeler") {
@@ -164,6 +203,27 @@ const sunucu = http.createServer(async (req, res) => {
     oyuncu.yukseltmeler[id] = adet + 1;
     verileriKaydet(veriler);
     return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu) });
+  }
+
+  // Sinirsiz Pass Plus: 100.000 TL, kazanc x2, otomatik is yapar
+  if (req.method === "POST" && yol === "/pass-plus") {
+    if (oyuncu.passPlus) return cevapGonder(res, 400, { hata: "Zaten Pass Plus var" });
+    if (oyuncu.para < 100000) return cevapGonder(res, 400, { hata: "100.000 TL lazim" });
+    oyuncu.para -= 100000;
+    oyuncu.passPlus = true;
+    verileriKaydet(veriler);
+    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu) });
+  }
+
+  // Prestij: 1.000.000 TL'ye ulasinca sifirlan, yildiz kazan
+  if (req.method === "POST" && yol === "/prestij") {
+    if (oyuncu.para < 1000000) return cevapGonder(res, 400, { hata: "Prestij icin 1.000.000 TL lazim" });
+    const yeniYildiz = Math.floor(Math.sqrt(oyuncu.para / 1000000)) * 10;
+    oyuncu.yildiz = (oyuncu.yildiz || 0) + yeniYildiz;
+    oyuncu.para = 0;
+    oyuncu.yukseltmeler = {};
+    verileriKaydet(veriler);
+    return cevapGonder(res, 200, { oyuncu: oyuncuBilgisi(oyuncu), yeniYildiz });
   }
 
   if (req.method === "POST" && yol === "/vs-bul") {
