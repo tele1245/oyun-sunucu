@@ -13,7 +13,7 @@ body{font-family:-apple-system,sans-serif;background:#070d1a;color:#e8f1ff;margi
 .logo{width:58px;height:58px;border:2px solid #19c8e8;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#0a1830;box-shadow:0 0 14px #19c8e855}
 h1{font-size:23px;margin:0}.alt{color:#7fb6d9;font-size:14px}
 .yuvarlak{margin-left:auto;width:48px;height:48px;border-radius:50%;border:1.5px solid #274b73;background:none;color:#9fd8f2;font-size:21px}
-#para{font-size:42px;font-weight:800;color:#ffb400;margin:14px 0 8px}
+#para{font-size:42px;font-weight:800;color:#ffb400;margin:14px 0 8px;word-break:break-word}
 .hap{display:inline-block;border:1.5px solid #274b73;border-radius:999px;padding:9px 15px;margin:4px 3px;font-size:15px;background:#0b1730}
 .hap.mavi{color:#2fd4f2;border-color:#146b84}.hap.altin{color:#ffb400;border-color:#7a5a10;background:#241a05}
 .hap.yesil{color:#2ee6a8;border-color:#146b4d;background:#06231a}
@@ -146,12 +146,15 @@ button:disabled{opacity:.4}
     <div class="kart"><h3>🎟️ Pass · 5 dk</h3>
       <p class="alt">✔ Servis işlerini hazır olunca otomatik başlatır<br>✔ Gelen müşterinin cihazını senin yerine tamir eder</p></div>
     <div class="kart"><h3>👑 Pass Plus · 15 dk</h3>
-      <p class="alt">✔ Pass'in yaptığı her şey, müşteri tamiri daha hızlı<br>✔ Saniyede 2 otomatik tıklama yapar<br>✔ Kazanç x2</p></div>
+      <p class="alt">✔ Pass'in yaptığı her şey, müşteri tamiri daha hızlı<br>✔ Saniyede 2 otomatik tıklama yapar<br>
+      ✔ Kazanç x2<br>✔ Paran yeten yükseltmeleri otomatik alır</p></div>
     <div class="kart"><h3>💎 Altın Pass Pro · 30 dk</h3>
-      <p class="alt">✔ Pass Plus'ın yaptığı her şey, en hızlı müşteri tamiri<br>✔ Saniyede 8 otomatik tıklama yapar<br>✔ Kazanç x2</p></div>
+      <p class="alt">✔ Pass Plus'ın yaptığı her şey, en hızlı müşteri tamiri<br>✔ Saniyede 8 otomatik tıklama yapar<br>
+      ✔ Kazanç x2<br>✔ Paran yeten yükseltmeleri otomatik alır</p></div>
     <div class="kart" style="border-color:#2ee6a8"><h3>∞ Sınırsız Pass Plus</h3>
       <p class="alt">✔ Süresi hiç bitmez, tek seferlik alınır, kalıcıdır<br>✔ Servis işlerini otomatik başlatır<br>
-      ✔ Saniyede 8 otomatik tıklama yapar<br>✔ Kazanç x2<br>✔ Prestij yapsan da kaybolmaz</p>
+      ✔ Saniyede 8 otomatik tıklama yapar<br>✔ Kazanç x2<br>
+      ✔ Paran yeten yükseltmeleri otomatik alır<br>✔ Prestij yapsan da kaybolmaz</p>
       <button class="yesilBtn" id="passBtn" style="width:100%;padding:16px" onclick="passAl()">Sınırsız Pass Plus Al · 500 Mn TL</button>
     </div>
     <p class="alt">Süreli passleri admin gönderebilir.</p>
@@ -198,6 +201,7 @@ button:disabled{opacity:.4}
 <script>
 const SUNUCU="https://oyun-sunucu-2ufz.onrender.com";
 let token=localStorage.getItem("token")||null, oyuncu=null, isListesi=[], vsZamanlayici=null;
+let yukseltmeListesi=[], otoYukseltmeCalisiyor=false;
 const calisanIsler={};
 const SIMGELER={tornavida:"🔧",stajyer:"🎓",acmaSeti:"📦",ekranDegistirme:"📱",bilgisayar:"💻",
  lehim:"🔌",sarjSoketi:"⚡",yedekBatarya:"🔋",romServisi:"⬇️",ikinciTezgah:"🛠️",hardReset:"♻️",
@@ -210,9 +214,13 @@ async function sor(yol,veri,yontem){
   body:yontem==="GET"?undefined:JSON.stringify(veri||{})});
  return c.json();
 }
-function paraYaz(n){const b=[[1e15,"Ktr"],[1e12,"Tr"],[1e9,"Mr"],[1e6,"Mn"],[1e3,"B"]];
- for(const[d,a]of b)if(n>=d)return(n/d).toFixed(2).replace(".",",")+" "+a+" TL";
- return Math.floor(n).toLocaleString("tr")+" TL";}
+function paraYaz(n){
+ const birimler=["","B","Mn","Mr","Tr","Ktr","Ken","Sek","Sep","Okt","Non","Ds","Und","Duo"];
+ let i=0;
+ while(n>=1000&&i<birimler.length-1){n=n/1000;i++;}
+ if(i===0)return Math.floor(n).toLocaleString("tr")+" TL";
+ return n.toFixed(2).replace(".",",")+" "+birimler[i]+" TL";
+}
 function mesajYaz(m){document.getElementById("mesaj").textContent=m;}
 function sayfaAc(ad,btn){
  document.querySelectorAll(".sayfa").forEach(s=>s.classList.remove("aktif"));
@@ -290,14 +298,15 @@ async function giris(){mesajYaz("Sunucu uyanıyor, bekle...");
 
 async function listeleriGetir(){
  const y=await sor("/yukseltmeler",null,"GET");
- if(!y.hata)document.getElementById("liste").innerHTML=y.liste.map(u=>
+ if(!y.hata){yukseltmeListesi=y.liste;
+  document.getElementById("liste").innerHTML=y.liste.map(u=>
   `<div class="kart"><div class="satir">
     <div><h3>${SIMGELER[u.id]||"🔧"} ${u.ad}</h3><span class="adet">x${u.adet}</span>
     <div class="alt">${u.aciklama||""}</div>
     <div class="etki">${u.tiklama?"Tıklama gücü +"+paraYaz(u.tiklama):""}
     ${u.saniye?"Saniyede +"+paraYaz(u.saniye):""}</div></div>
     <button class="altinBtn" onclick="satinAl('${u.id}')">🪙 ${paraYaz(u.fiyat)}</button>
-   </div></div>`).join("");
+   </div></div>`).join("");}
  const i=await sor("/isler",null,"GET");
  if(!i.hata){isListesi=i.liste;
   document.getElementById("isler").innerHTML=i.liste.map(u=>
@@ -344,7 +353,6 @@ async function prestij(){
  if(s.hata)return alert(s.hata);
  alert("⭐ "+s.yeniYildiz+" yıldız kazandın!");goster(s.oyuncu);listeleriGetir();}
 
-// Takım kodu
 function kodKopyala(){navigator.clipboard&&navigator.clipboard.writeText(oyuncu.takimKodu);
  alert("Takım kodun kopyalandı: "+oyuncu.takimKodu);}
 async function takimaKatil(){
@@ -355,7 +363,6 @@ async function takimaKatil(){
 async function takimdanAyril(){const s=await sor("/takimdan-ayril",{});
  if(!s.hata)goster(s.oyuncu);}
 
-// VS Hızlı Katıl
 async function vsHizli(){
  const s=await sor("/vs-hizli",{});vsGoster(s);
  clearInterval(vsZamanlayici);
@@ -375,7 +382,6 @@ function vsGoster(s){
   bilgi.textContent="⚔️ Rakip: "+m.rakip+" · Kalan: "+m.kalanSaniye+" sn · Sen "+m.seninSkorun+" - "+m.rakipSkoru+" "+m.rakip;}
 }
 
-// Admin paneli
 function adminHedef(){return document.getElementById("adminHedef").value.trim();}
 function adminMesaj(m){document.getElementById("adminMesaj").textContent=m;}
 async function adminListele(){
@@ -397,17 +403,36 @@ async function adminBan(banli){
  const s=await sor("/admin/ban",{ad:adminHedef(),banli});
  adminMesaj(s.hata||(banli?"🚫 Banlandı":"✅ Ban kaldırıldı"));adminListele();}
 
-// Pass otomatik iş yapar, saniyede otomatik tıklama
+// Pass otomatik iş yapar
 setInterval(()=>{
  if(!oyuncu||!oyuncu.passTur)return;
  const bos=isListesi.find(i=>!calisanIsler[i.id]);
  if(bos)isBaslat(bos.id);
 },3000);
+// Pass Plus otomatik tıklama
 setInterval(async()=>{
  if(!oyuncu||!oyuncu.passTur||oyuncu.passTur==="pass")return;
  const adet=oyuncu.passTur==="sinirsiz"?8:2;
  for(let i=0;i<adet;i++){const s=await sor("/tikla",{});if(!s.hata)goster(s.oyuncu);}
 },1000);
+// Pass Plus otomatik yükseltme alma: paran yeten en ucuzunu alır
+setInterval(async()=>{
+ if(!oyuncu||(oyuncu.passTur!=="passplus"&&oyuncu.passTur!=="sinirsiz"))return;
+ if(otoYukseltmeCalisiyor)return;
+ otoYukseltmeCalisiyor=true;
+ try{
+  const y=await sor("/yukseltmeler",null,"GET");
+  if(!y.hata){
+   yukseltmeListesi=y.liste;
+   const alinabilir=y.liste.filter(u=>u.fiyat<=oyuncu.para)
+     .sort((a,b)=>a.fiyat-b.fiyat)[0];
+   if(alinabilir){
+    const s=await sor("/satin-al",{id:alinabilir.id});
+    if(!s.hata){goster(s.oyuncu);listeleriGetir();}
+   }
+  }
+ }finally{otoYukseltmeCalisiyor=false;}
+},2000);
 setInterval(async()=>{
  if(!token||!oyuncu)return;
  const s=await sor("/ben",null,"GET");
