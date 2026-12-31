@@ -147,14 +147,14 @@ button:disabled{opacity:.4}
       <p class="alt">✔ Servis işlerini hazır olunca otomatik başlatır<br>✔ Gelen müşterinin cihazını senin yerine tamir eder</p></div>
     <div class="kart"><h3>👑 Pass Plus · 15 dk</h3>
       <p class="alt">✔ Pass'in yaptığı her şey, müşteri tamiri daha hızlı<br>✔ Saniyede 2 otomatik tıklama yapar<br>
-      ✔ Kazanç x2<br>✔ Paran yeten yükseltmeleri otomatik alır</p></div>
+      ✔ Kazanç x2<br>✔ Paran yeten en yüksek yükseltmeyi otomatik alır</p></div>
     <div class="kart"><h3>💎 Altın Pass Pro · 30 dk</h3>
       <p class="alt">✔ Pass Plus'ın yaptığı her şey, en hızlı müşteri tamiri<br>✔ Saniyede 8 otomatik tıklama yapar<br>
-      ✔ Kazanç x2<br>✔ Paran yeten yükseltmeleri otomatik alır</p></div>
+      ✔ Kazanç x2<br>✔ Paran yeten en yüksek yükseltmeyi otomatik alır</p></div>
     <div class="kart" style="border-color:#2ee6a8"><h3>∞ Sınırsız Pass Plus</h3>
       <p class="alt">✔ Süresi hiç bitmez, tek seferlik alınır, kalıcıdır<br>✔ Servis işlerini otomatik başlatır<br>
       ✔ Saniyede 8 otomatik tıklama yapar<br>✔ Kazanç x2<br>
-      ✔ Paran yeten yükseltmeleri otomatik alır<br>✔ Prestij yapsan da kaybolmaz</p>
+      ✔ Paran yeten en yüksek yükseltmeyi otomatik alır<br>✔ Prestij yapsan da kaybolmaz</p>
       <button class="yesilBtn" id="passBtn" style="width:100%;padding:16px" onclick="passAl()">Sınırsız Pass Plus Al · 500 Mn TL</button>
     </div>
     <p class="alt">Süreli passleri admin gönderebilir.</p>
@@ -415,7 +415,7 @@ setInterval(async()=>{
  const adet=oyuncu.passTur==="sinirsiz"?8:2;
  for(let i=0;i<adet;i++){const s=await sor("/tikla",{});if(!s.hata)goster(s.oyuncu);}
 },1000);
-// Pass Plus otomatik yükseltme alma: paran yeten en ucuzunu alır
+// Pass Plus otomatik yükseltme alma: paran yeten EN YÜKSEK yükseltmeyi alır
 setInterval(async()=>{
  if(!oyuncu||(oyuncu.passTur!=="passplus"&&oyuncu.passTur!=="sinirsiz"))return;
  if(otoYukseltmeCalisiyor)return;
@@ -425,7 +425,7 @@ setInterval(async()=>{
   if(!y.hata){
    yukseltmeListesi=y.liste;
    const alinabilir=y.liste.filter(u=>u.fiyat<=oyuncu.para)
-     .sort((a,b)=>a.fiyat-b.fiyat)[0];
+     .sort((a,b)=>b.fiyat-a.fiyat)[0];
    if(alinabilir){
     const s=await sor("/satin-al",{id:alinabilir.id});
     if(!s.hata){goster(s.oyuncu);listeleriGetir();}
