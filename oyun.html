@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telefon Tamir Online</title>
+<style>
+body{font-family:sans-serif;background:#0b1220;color:#fff;margin:0;padding:16px}
+.kutu{background:#14213d;border:2px solid #2ee66b;border-radius:16px;padding:16px;margin-bottom:14px}
+input{width:100%;box-sizing:border-box;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #335;background:#0b1220;color:#fff;font-size:16px}
+button{padding:12px 16px;margin:6px 4px 6px 0;border:0;border-radius:10px;background:#2ee66b;font-weight:bold;font-size:16px}
+button.ikinci{background:transparent;color:#2ee66b;border:2px solid #2ee66b}
+#mesaj{color:#ffb3b3;min-height:20px}
+.buyuk{font-size:28px;font-weight:bold}
+.yukseltme{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #335;padding:8px 0}
+</style>
+</head>
+<body>
+<h1>🔧 Telefon Tamir Online</h1>
+
+<div class="kutu" id="girisKutusu">
+  <h2>🌐 Online Hesap</h2>
+  <p id="mesaj"></p>
+  <input id="ad" placeholder="Kullanıcı adı">
+  <input id="sifre" type="password" placeholder="Şifre (en az 4 harf)">
+  <button class="ikinci" onclick="kayit()">Kayıt Ol</button>
+  <button onclick="giris()">Giriş Yap</button>
+  <p>İlk girişte sunucu uyanacağı için biraz bekletebilir.</p>
+</div>
+
+<div class="kutu" id="oyunKutusu" style="display:none">
+  <h2 id="hosgeldin"></h2>
+  <div class="buyuk" id="para"></div>
+  <p id="bilgi"></p>
+  <button onclick="tikla()" style="width:100%;padding:20px;font-size:20px">🔧 TAMİR YAP</button>
+  <h3>Yükseltmeler</h3>
+  <div id="liste"></div>
+  <h3>⚔️ Canlı VS</h3>
+  <p id="vsBilgi">Rakip bul, 15 saniye boyunca çok tıkla, kazanan 500 TL + 10 kupa alır.</p>
+  <button onclick="vsBul()">Rakip Bul</button>
+  <button id="vsTiklaBtn" onclick="vsTikla()" style="display:none;width:100%;padding:20px;font-size:20px">TIKLA!</button>
+  <br><button class="ikinci" onclick="cikis()">Çıkış Yap</button>
+</div>
+
+<script>
+const SUNUCU = "https://oyun-sunucu-2ufz.onrender.com";
+let token = localStorage.getItem("token") || null;
+let vsZamanlayici = null;
+
+async function sor(yol, veri, yontem) {
+  const cevap = await fetch(SUNUCU + yol, {
+    method: yontem || "POST",
+    headers: { "Content-Type": "application/json",
+      ...(token ? { Authorization: "Bearer " + token } : {}) },
+    body: yontem === "GET" ? undefined : JSON.stringify(veri || {})
+  });
+  return cevap.json();
+}
+function mesajYaz(m) { document.getElementById("mesaj").textContent = m; }
+function oyuncuyuGoster(o) {
+  document.getElementById("girisKutusu").style.display = "none";
+  document.getElementById("oyunKutusu").style.display = "block";
+  document.getElementById("hosgeldin").textContent = "Hoş geldin " + o.ad + " 👋";
+  document.getElementById("para").textContent = o.para.toLocaleString("tr") + " TL";
+  document.getElementById("bilgi").textContent =
+    "🏆 " + o.kupa + " kupa · Tıklama: +" + o.tiklamaDegeri + " TL · Saniyede: +" + o.saniyeDegeri + " TL";
+}
+async function kayit() {
+  mesajYaz("Sunucu uyanıyor, bekle...");
+  try {
+    const s = await sor("/kayit", { ad: adDeger(), sifre: sifreDeger() });
+    mesajYaz(s.hata || "Kayıt oldun 🎉 Şimdi Giriş Yap'a bas.");
+  } catch { mesajYaz("Sunucuya ulaşılamadı, tekrar dene."); }
+}
+async function giris() {
+  mesajYaz("Sunucu uyanıyor, bekle...");
+  try {
+    const s = await sor("/giris", { ad: adDeger(), sifre: sifreDeger() });
+    if (s.hata) return mesajYaz(s.hata);
+    token = s.token; localStorage.setItem("token", token);
+    oyuncuyuGoster(s.oyuncu); listeyiGetir();
+  } catch { mesajYaz("Sunucuya ulaşılamadı, tekrar dene."); }
+}
+function adDeger() { return document.getElementById("ad").value.trim(); }
+function sifreDeger() { return document.getElementById("sifre").value; }
+async function tikla() {
+  const s = await sor("/tikla", {});
+  if (!s.hata) oyuncuyuGoster(s.oyuncu);
+}
+async function listeyiGetir() {
+  const s = await sor("/yukseltmeler", null, "GET");
+  if (s.hata) return;
+  document.getElementById("liste").innerHTML = s.liste.map(u =>
+    `<div class="yukseltme"><span>${u.ad} (x${u.adet})<br>${u.fiyat.toLocaleString("tr")} TL</span>
+     <button onclick="satinAl('${u.id}')">Satın Al</button></div>`).join("");
+}
+async function satinAl(id) {
+  const s = await sor("/satin-al", { id });
+  if (s.hata) { alert(s.hata); return; }
+  oyuncuyuGoster(s.oyuncu); listeyiGetir();
+}
+async function vsBul() {
+  const s = await sor("/vs-bul", {});
+  vsDurumuGoster(s);
+  clearInterval(vsZamanlayici);
+  vsZamanlayici = setInterval(async () => {
+    const d = await sor("/vs-durum", null, "GET");
+    vsDurumuGoster(d);
+  }, 1000);
+}
+async function vsTikla() {
+  const s = await sor("/vs-tikla", {});
+  vsDurumuGoster({ durum: "mactasin", mac: s.mac, kazanan: s.kazanan });
+}
+function vsDurumuGoster(s) {
+  const bilgi = document.getElementById("vsBilgi");
+  const btn = document.getElementById("vsTiklaBtn");
+  if (s.durum === "rakip-bekleniyor") { bilgi.textContent = "⏳ Rakip bekleniyor... Arkadaşın da Rakip Bul'a bassın."; return; }
+  if (!s.mac) return;
+  const m = s.mac;
+  if (m.bittiMi) {
+    clearInterval(vsZamanlayici); btn.style.display = "none";
+    bilgi.textContent = s.kazanan ? ("🏆 Kazanan: " + s.kazanan + " · Sen " + m.seninSkorun + " - " + m.rakipSkoru + " " + m.rakip)
+                                   : ("🤝 Berabere! " + m.seninSkorun + " - " + m.rakipSkoru);
+    sor("/ben", null, "GET").then(b => { if (!b.hata) oyuncuyuGoster(b.oyuncu); });
+  } else {
+    btn.style.display = "block";
+    bilgi.textContent = "⚔️ Rakip: " + m.rakip + " · Kalan: " + m.kalanSaniye + " sn · Sen " + m.seninSkorun + " - " + m.rakipSkoru + " " + m.rakip;
+  }
+}
+function cikis() {
+  token = null; localStorage.removeItem("token");
+  location.reload();
+}
+if (token) sor("/ben", null, "GET").then(s => {
+  if (!s.hata) { oyuncuyuGoster(s.oyuncu); listeyiGetir(); }
+}).catch(() => {});
+</script>
+</body>
+</html>
