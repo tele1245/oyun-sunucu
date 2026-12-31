@@ -198,3 +198,64 @@ if(oyuncu.para<1000000)return cevapGonder(res,400,{hata:"Prestij icin 1 Mn TL la
 const yeni=Math.max(1,Math.floor(Math.sqrt(oyuncu.para/1000000)));
 oyuncu.yildiz+=yeni;oyuncu.para=0;oyuncu.yukseltmeler={};kaydet(oyuncu);
 return cevapGonder(res,200,{yeniYildiz:yeni,oyuncu:oyuncuBilgisi(oyuncu)});}
+if(req.method==="POST"&&yol==="/takima-katil"){
+const{kod}=await govdeOku(req);
+const temiz=(kod||"").trim().toUpperCase();
+const sahip=Object.values(veriler.oyuncular).find(o=>o.takimKodu===temiz);
+if(!sahip)return cevapGonder(res,400,{hata:"Boyle bir takim kodu yok"});
+oyuncu.takimKodu=temiz;kaydet(oyuncu);
+return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});}
+if(req.method==="POST"&&yol==="/takimdan-ayril"){
+oyuncu.takimKodu=yeniKod();kaydet(oyuncu);
+return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});}
+if(req.method==="POST"&&(yol==="/vs-hizli"||yol==="/vs-bul")){
+if(oyuncununMaci[oyuncuAdi]&&maclar[oyuncununMaci[oyuncuAdi]]&&
+Date.now()<maclar[oyuncununMaci[oyuncuAdi]].bitis)
+return cevapGonder(res,200,{durum:"mactasin",mac:macDurumu(maclar[oyuncununMaci[oyuncuAdi]],oyuncuAdi)});
+if(bekleyenOyuncu&&bekleyenOyuncu!==oyuncuAdi&&veriler.oyuncular[bekleyenOyuncu]){
+const mac={id:crypto.randomBytes(4).toString("hex"),
+oyuncular:[bekleyenOyuncu,oyuncuAdi],
+skorlar:{[bekleyenOyuncu]:0,[oyuncuAdi]:0},bitis:Date.now()+15000,odulVerildi:false};
+maclar[mac.id]=mac;oyuncununMaci[bekleyenOyuncu]=mac.id;oyuncununMaci[oyuncuAdi]=mac.id;
+bekleyenOyuncu=null;
+return cevapGonder(res,200,{durum:"mactasin",mac:macDurumu(mac,oyuncuAdi)});}
+bekleyenOyuncu=oyuncuAdi;
+return cevapGonder(res,200,{durum:"rakip-bekleniyor"});}
+if(req.method==="POST"&&yol==="/vs-tikla"){
+const mac=maclar[oyuncununMaci[oyuncuAdi]];
+if(!mac)return cevapGonder(res,400,{hata:"Macta degilsin"});
+if(Date.now()<mac.bitis)mac.skorlar[oyuncuAdi]+=1;else maciBitir(mac);
+return cevapGonder(res,200,{mac:macDurumu(mac,oyuncuAdi),kazanan:mac.kazanan||null});}
+if(req.method==="GET"&&yol==="/vs-durum"){
+const mac=maclar[oyuncununMaci[oyuncuAdi]];
+if(!mac)return cevapGonder(res,200,{durum:bekleyenOyuncu===oyuncuAdi?"rakip-bekleniyor":"macta-degilsin"});
+if(Date.now()>=mac.bitis)maciBitir(mac);
+return cevapGonder(res,200,{durum:"mactasin",mac:macDurumu(mac,oyuncuAdi),kazanan:mac.kazanan||null});}
+if(yol.startsWith("/admin/")){
+if(!adminMi)return cevapGonder(res,403,{hata:"Admin degilsin"});
+if(req.method==="GET"&&yol==="/admin/oyuncular"){
+const liste=Object.values(veriler.oyuncular).map(o=>({ad:o.ad,para:o.para,
+kupa:o.kupa,yildiz:o.yildiz,passTur:passAktif(o),takimKodu:o.takimKodu,banli:!!o.banli}));
+return cevapGonder(res,200,{liste});}
+const govde=await govdeOku(req);
+const hedef=veriler.oyuncular[govde.ad];
+if(!hedef)return cevapGonder(res,400,{hata:"Boyle bir oyuncu yok"});
+if(yol==="/admin/para-gonder"){
+const miktar=Number(govde.miktar);
+if(!miktar)return cevapGonder(res,400,{hata:"Miktar yaz"});
+hedef.para+=miktar;hedef.toplamKazanc+=Math.max(0,miktar);
+}else if(yol==="/admin/pass-gonder"){
+if(govde.tur==="kaldir"){hedef.passTur=null;hedef.passBitis=null;}
+else if(govde.tur==="sinirsiz"){hedef.passTur="sinirsiz";hedef.passBitis=null;}
+else if(govde.tur==="pass"){hedef.passTur="pass";hedef.passBitis=Date.now()+5*60000;}
+else if(govde.tur==="altin"){hedef.passTur="passplus";hedef.passBitis=Date.now()+30*60000;}
+else{hedef.passTur="passplus";hedef.passBitis=Date.now()+15*60000;}
+}else if(yol==="/admin/ban"){
+hedef.banli=!!govde.banli;
+}else return cevapGonder(res,404,{hata:"Boyle bir yol yok"});
+kaydet(hedef);
+return cevapGonder(res,200,{mesaj:"Oldu"});}
+return cevapGonder(res,404,{hata:"Boyle bir yol yok"});
+});
+kasayaBaglan().then(()=>
+sunucu.listen(PORT,()=>console.log("Sunucu calisiyor: "+PORT)));
