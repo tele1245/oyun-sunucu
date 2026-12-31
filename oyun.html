@@ -3,50 +3,58 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Telefon Tamir Dükkânı</title><link rel="manifest" href="manifest.json">
+<title>Telefon Tamir Dükkânı</title>
+<link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#070d1a">
 <style>
 *{box-sizing:border-box}
-body{font-family:-apple-system,sans-serif;background:#070d1a;color:#e8f1ff;margin:0;padding:14px 14px 96px}
+body{font-family:-apple-system,sans-serif;background:#070d1a;color:#e8f1ff;margin:0;padding:14px 14px 100px}
 .ust{display:flex;align-items:center;gap:12px}
 .logo{width:58px;height:58px;border:2px solid #19c8e8;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;background:#0a1830;box-shadow:0 0 14px #19c8e855}
-h1{font-size:23px;margin:0}
-.alt{color:#7fb6d9;font-size:14px}
+h1{font-size:23px;margin:0}.alt{color:#7fb6d9;font-size:14px}
 .yuvarlak{margin-left:auto;width:48px;height:48px;border-radius:50%;border:1.5px solid #274b73;background:none;color:#9fd8f2;font-size:21px}
 #para{font-size:42px;font-weight:800;color:#ffb400;margin:14px 0 8px}
 .hap{display:inline-block;border:1.5px solid #274b73;border-radius:999px;padding:9px 15px;margin:4px 3px;font-size:15px;background:#0b1730}
-.hap.mavi{color:#2fd4f2;border-color:#146b84}
-.hap.altin{color:#ffb400;border-color:#7a5a10;background:#241a05}
+.hap.mavi{color:#2fd4f2;border-color:#146b84}.hap.altin{color:#ffb400;border-color:#7a5a10;background:#241a05}
 .hap.yesil{color:#2ee6a8;border-color:#146b4d;background:#06231a}
 .hap.kirmizi{color:#ff8fa3;border-color:#7a2436;background:#260a12}
 .kutu{background:#0b1730;border:1.5px dashed #274b73;border-radius:18px;padding:16px;margin:14px 0}
-.kutu.duz{border-style:solid}
-input{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #274b73;background:#070d1a;color:#fff;font-size:16px}
+.kutu.duz{border-style:solid}.kutu.altin{border:1.5px solid #7a5a10;background:#171106}
+input,select{width:100%;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #274b73;background:#070d1a;color:#fff;font-size:16px}
 button{padding:11px 15px;margin:5px 3px;border:0;border-radius:12px;background:#19c8e8;color:#04222b;font-weight:700;font-size:15px}
 button.ikinci{background:transparent;color:#2fd4f2;border:1.5px solid #146b84}
+button.altinBtn{background:#ffb400;color:#2a1c00;border-radius:999px}
+button.kirmiziBtn{background:#ff5f7a;color:#2a0008}
+button.yesilBtn{background:#2ee6a8;color:#003322}
 button:disabled{opacity:.4}
 #mesaj{color:#ffb3b3;min-height:20px}
-#telefon{font-size:120px;background:none;border:0;display:block;margin:4px auto;transition:transform .05s}
-#telefon:active{transform:scale(.92)}
-.satir{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1b3357;padding:10px 0;gap:8px}
-#isCubukDis{background:#070d1a;border-radius:8px;height:14px;overflow:hidden;margin-top:8px}
-#isCubuk{background:#ffb400;height:100%;width:0%}
+.sahne{display:flex;gap:12px;align-items:flex-end;justify-content:center;margin:10px 0}
+.telefonGorsel{width:130px;height:250px;border:3px solid #2fd4f2;border-radius:26px;background:#0a2a1a;padding:12px;text-align:center;cursor:pointer;transition:transform .05s}
+.telefonGorsel:active{transform:scale(.95)}
+.pcGorsel{width:150px;border:2px solid #274b73;border-radius:14px;background:#0b1730;padding:12px;font-size:13px;color:#7fb6d9}
+.cubukDis{background:#070d1a;border-radius:8px;height:12px;overflow:hidden;margin-top:8px}
+.cubuk{background:#2ee6a8;height:100%;width:0%}
+.kart{background:#0b1730;border:1.5px solid #146b84;border-radius:18px;padding:16px;margin:12px 0}
+.kart .satir{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.kart h3{margin:0 0 4px;font-size:19px}.adet{color:#2fd4f2;font-size:13px}
+.etki{color:#2fd4f2;font-weight:700;margin-top:8px}
 .ucan{position:fixed;color:#ffb400;font-weight:800;pointer-events:none;animation:uc .9s forwards;z-index:9}
 @keyframes uc{to{transform:translateY(-90px);opacity:0}}
-#menu{position:fixed;left:0;right:0;bottom:0;background:#0a1428;border-top:1px solid #1b3357;display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+#menu{position:fixed;left:0;right:0;bottom:0;background:#0a1428;border-top:1px solid #1b3357;display:flex;padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:5}
 #menu button{flex:1;background:none;color:#8fa9c9;font-size:13px;margin:0;padding:8px 2px;border-radius:14px}
 #menu button.aktif{background:#0d2b3d;color:#2fd4f2}
 #menu .simge{display:block;font-size:23px}
-.sayfa{display:none}
-.sayfa.aktif{display:block}
+.sayfa{display:none}.sayfa.aktif{display:block}
+#vsTiklaBtn{width:100%;padding:22px;font-size:22px;background:linear-gradient(90deg,#ff5f7a,#ffb400);color:#2a0008}
+.hizliBtn{width:100%;padding:18px;font-size:19px;background:linear-gradient(90deg,#ff5f7a,#ffb400);color:#2a0008}
+.oyuncuSatir{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #1b3357;padding:9px 0;gap:8px}
 </style>
 </head>
 <body>
 
 <div id="girisKutusu" class="kutu duz">
   <div class="ust"><div class="logo">📱</div>
-    <div><h1>Telefon Tamir Dükkânı</h1><div class="alt">MertTech · v1.0.0</div></div>
-  </div>
+    <div><h1>Telefon Tamir Dükkânı</h1><div class="alt">MertTech · v1.0.0</div></div></div>
   <p id="mesaj"></p>
   <input id="ad" placeholder="Kullanıcı adı">
   <input id="sifre" type="password" placeholder="Şifre (en az 4 harf)">
@@ -58,8 +66,7 @@ button:disabled{opacity:.4}
 <div id="oyunKutusu" style="display:none">
   <div class="ust"><div class="logo">📱</div>
     <div><h1>Telefon Tamir Dükkânı</h1><div class="alt">MertTech · v1.0.0</div></div>
-    <button class="yuvarlak" onclick="sayfaAc('ayarlar')">⚙️</button>
-  </div>
+    <button class="yuvarlak" onclick="sayfaAc('ayarlar')">⚙️</button></div>
 
   <div id="para"></div>
   <div>
@@ -70,53 +77,111 @@ button:disabled{opacity:.4}
     <span class="hap altin" id="hapBasarim"></span><br>
     <span class="hap yesil" id="hapProfil"></span>
     <span class="hap kirmizi" id="hapVs"></span><br>
-    <span class="hap altin" id="hapPass" style="display:none">👑 Sınırsız Plus · ∞ süresiz</span>
+    <span class="hap mavi" id="hapTakim"></span><br>
+    <span class="hap altin" id="hapPass" style="display:none"></span>
   </div>
 
   <div class="sayfa aktif" id="sayfa-oyun">
     <div class="kutu">
       <div id="aktifIs">👥 Kapı açık, müşteri bekleniyor...</div>
-      <div style="font-size:26px;margin:8px 0">📱&nbsp; 💻&nbsp; 🖥️&nbsp; 📺</div>
+      <div style="font-size:26px;margin:8px 0">📱&nbsp; 📱&nbsp; 💻&nbsp; 📺</div>
       <div class="alt">Telefon, tablet, PC, TV — hepsi tamire gelebilir.</div>
-      <div id="isCubukDis"><div id="isCubuk"></div></div>
     </div>
-    <button id="telefon" onclick="tikla(event)">📱</button>
-    <div class="kutu duz"><h3>👥 Müşteriler</h3><div id="isler"></div></div>
+    <div class="sahne">
+      <div class="telefonGorsel" onclick="tikla(event)">
+        <div style="font-size:34px">🧠</div><b>ANAKART</b>
+        <div style="margin:16px 0;font-size:30px">🔋</div><b>BATARYA</b>
+        <div class="alt">ESKİ · %12</div>
+        <div style="margin-top:16px">⚡ ŞARJ</div>
+      </div>
+      <div class="pcGorsel"><b style="color:#e8f1ff">TAMİR PC</b><br>&gt; rom_yaz.exe<br>&gt; system.img ...<br>
+        <span id="pcDurum">Bilgisayar hazır</span>
+        <div class="cubukDis"><div class="cubuk" id="pcCubuk"></div></div>
+      </div>
+    </div>
+    <h2>Servis İşleri</h2>
+    <div id="isler"></div>
+    <div class="kutu altin">
+      <h3>⭐ Prestij</h3>
+      <p id="prestijBilgi" class="alt"></p>
+      <button class="altinBtn" style="width:100%;padding:16px" onclick="prestij()">⭐ Prestij Yap</button>
+    </div>
   </div>
 
   <div class="sayfa" id="sayfa-yukselt">
-    <div class="kutu duz"><h3>⚡ Yükseltmeler</h3><div id="liste"></div></div>
+    <h2>Yükseltmeler</h2><div id="liste"></div>
   </div>
 
   <div class="sayfa" id="sayfa-vs">
     <div class="kutu duz">
-      <h3>⚔️ Canlı VS</h3>
-      <p id="vsBilgi">Rakip bul, 15 saniye boyunca çok tıkla. Kazanan 500 TL + 10 kupa alır.</p>
-      <button onclick="vsBul()">Rakip Bul</button>
-      <button id="vsTiklaBtn" onclick="vsTikla()" style="display:none;width:100%;padding:20px;font-size:20px">TIKLA!</button>
+      <h3>👥 Takım Kodu</h3>
+      <p class="alt">Arkadaş eklemene gerek yok. Kodunu arkadaşına söyle, o kodu yazınca aynı takıma girersiniz.</p>
+      <p>Senin kodun: <b id="benimKodum" style="color:#2fd4f2;font-size:20px"></b>
+      <button class="ikinci" onclick="kodKopyala()">Kopyala</button></p>
+      <input id="takimKoduInput" placeholder="Arkadaşının takım kodu (örn: MT-AB12CD)">
+      <button onclick="takimaKatil()">Takıma Katıl</button>
+      <button class="ikinci" onclick="takimdanAyril()">Takımdan Ayrıl</button>
+      <p id="takimUyeleri" class="alt"></p>
+    </div>
+    <div class="kutu duz">
+      <h3>⚔️ VS Hızlı Katıl</h3>
+      <p id="vsBilgi">Hızlı Katıl'a bas, sunucuda Hızlı Katıl'a basan başka biriyle eşleş. 15 saniye boyunca çok tıkla. Kazanan 500 TL + 10 kupa alır.</p>
+      <button class="hizliBtn" onclick="vsHizli()">⚔️ Hızlı Katıl</button>
+      <button id="vsTiklaBtn" onclick="vsTikla()" style="display:none">TIKLA!</button>
     </div>
   </div>
 
   <div class="sayfa" id="sayfa-basarim">
-    <div class="kutu duz"><h3>🏆 Başarımlar</h3><div id="basarimlar"></div></div>
+    <h2>Başarımlar</h2>
+    <p class="alt" id="basarimOzet"></p>
+    <div id="basarimlar"></div>
   </div>
 
   <div class="sayfa" id="sayfa-pass">
-    <div class="kutu duz">
-      <h3>👑 Pass Plus</h3>
-      <p id="passBilgi">Sınırsız Pass Plus: kazanç x2 ve işler otomatik yapılır. 100.000 TL</p>
-      <button id="passBtn" onclick="passAl()">Sınırsız Pass Plus Al</button>
-      <h3>⭐ Prestij</h3>
-      <p>1.000.000 TL'ye ulaşınca prestij yap, yıldız kazan. Her yıldız +%10 kazanç.</p>
-      <button onclick="prestij()">Prestij Yap</button>
+    <h2>Pass</h2>
+    <p class="alt">Yükseltme değil; oyun parasıyla alınan yardımcı. Süreli passler ve süresiz Sınırsız Pass Plus, sen tıklamasan da işleri senin yerine yapar.</p>
+    <div class="kutu altin" id="passDurumKutu" style="display:none">
+      <h3 id="passDurum"></h3>
     </div>
+    <div class="kart"><h3>🎟️ Pass · 5 dk</h3>
+      <p class="alt">✔ Servis işlerini hazır olunca otomatik başlatır<br>✔ Gelen müşterinin cihazını senin yerine tamir eder</p></div>
+    <div class="kart"><h3>👑 Pass Plus · 15 dk</h3>
+      <p class="alt">✔ Pass'in yaptığı her şey, müşteri tamiri daha hızlı<br>✔ Saniyede 2 otomatik tıklama yapar<br>✔ Kazanç x2</p></div>
+    <div class="kart"><h3>💎 Altın Pass Pro · 30 dk</h3>
+      <p class="alt">✔ Pass Plus'ın yaptığı her şey, en hızlı müşteri tamiri<br>✔ Saniyede 8 otomatik tıklama yapar<br>✔ Kazanç x2</p></div>
+    <div class="kart" style="border-color:#2ee6a8"><h3>∞ Sınırsız Pass Plus</h3>
+      <p class="alt">✔ Süresi hiç bitmez, tek seferlik alınır, kalıcıdır<br>✔ Servis işlerini otomatik başlatır<br>
+      ✔ Saniyede 8 otomatik tıklama yapar<br>✔ Kazanç x2<br>✔ Prestij yapsan da kaybolmaz</p>
+      <button class="yesilBtn" id="passBtn" style="width:100%;padding:16px" onclick="passAl()">Sınırsız Pass Plus Al · 500 Mn TL</button>
+    </div>
+    <p class="alt">Süreli passleri admin gönderebilir.</p>
   </div>
 
   <div class="sayfa" id="sayfa-ayarlar">
+    <h2>⚙️ Ayarlar</h2>
     <div class="kutu duz">
-      <h3>⚙️ Ayarlar</h3>
       <p id="ayarProfil" class="alt"></p>
       <button class="ikinci" onclick="cikis()">Çıkış Yap</button>
+    </div>
+    <div class="kutu duz" id="adminPaneli" style="display:none;border-color:#ffb400">
+      <h3>👑 Admin Paneli</h3>
+      <p class="alt">Bu paneli sadece sen görüyorsun.</p>
+      <button class="ikinci" onclick="adminListele()">Oyuncuları Yenile</button>
+      <div id="adminListe"></div>
+      <input id="adminHedef" placeholder="Oyuncu adı">
+      <input id="adminMiktar" type="number" placeholder="Gönderilecek para (örn: 1000000)">
+      <button class="altinBtn" onclick="adminPara()">💰 Para Gönder</button>
+      <select id="adminPassTur">
+        <option value="pass">Pass · 5 dk</option>
+        <option value="passplus">Pass Plus · 15 dk</option>
+        <option value="altin">Altın Pass Pro · 30 dk</option>
+        <option value="sinirsiz">Sınırsız Pass Plus</option>
+        <option value="kaldir">Pass'i Kaldır</option>
+      </select>
+      <button class="altinBtn" onclick="adminPass()">👑 Pass Gönder</button><br>
+      <button class="kirmiziBtn" onclick="adminBan(true)">🚫 Banla</button>
+      <button class="yesilBtn" onclick="adminBan(false)">✅ Banı Kaldır</button>
+      <p id="adminMesaj" class="alt"></p>
     </div>
   </div>
 
@@ -131,179 +196,229 @@ button:disabled{opacity:.4}
 </div>
 
 <script>
-const SUNUCU = "https://oyun-sunucu-2ufz.onrender.com";
-let token = localStorage.getItem("token") || null;
-let oyuncu = null, aktifIs = null, isTik = 0, isListesi = [], vsZamanlayici = null;
+const SUNUCU="https://oyun-sunucu-2ufz.onrender.com";
+let token=localStorage.getItem("token")||null, oyuncu=null, isListesi=[], vsZamanlayici=null;
+const calisanIsler={};
+const SIMGELER={tornavida:"🔧",stajyer:"🎓",acmaSeti:"📦",ekranDegistirme:"📱",bilgisayar:"💻",
+ lehim:"🔌",sarjSoketi:"⚡",yedekBatarya:"🔋",romServisi:"⬇️",ikinciTezgah:"🛠️",hardReset:"♻️",
+ anakart:"🧠",reklam:"📣",buyukTezgah:"📺",sube:"🏢",servisMinibusu:"🚌",yedekParcaDeposu:"🏭",
+ teknolojiMagazasi:"✨",yedekParcaFabrikasi:"🏭",mertphone:"📱",holding:"🏦",uzay:"🚀"};
 
-async function sor(yol, veri, yontem) {
-  const cevap = await fetch(SUNUCU + yol, {
-    method: yontem || "POST",
-    headers: { "Content-Type": "application/json",
-      ...(token ? { Authorization: "Bearer " + token } : {}) },
-    body: yontem === "GET" ? undefined : JSON.stringify(veri || {})
-  });
-  return cevap.json();
+async function sor(yol,veri,yontem){
+ const c=await fetch(SUNUCU+yol,{method:yontem||"POST",
+  headers:{"Content-Type":"application/json",...(token?{Authorization:"Bearer "+token}:{})},
+  body:yontem==="GET"?undefined:JSON.stringify(veri||{})});
+ return c.json();
 }
-function paraYaz(n) {
-  const birimler = [[1e15,"Ktr"],[1e12,"Tr"],[1e9,"Mr"],[1e6,"Mn"],[1e3,"B"]];
-  for (const [deger, ad] of birimler)
-    if (n >= deger) return (n/deger).toFixed(2).replace(".",",") + " " + ad + " TL";
-  return n.toLocaleString("tr") + " TL";
+function paraYaz(n){const b=[[1e15,"Ktr"],[1e12,"Tr"],[1e9,"Mr"],[1e6,"Mn"],[1e3,"B"]];
+ for(const[d,a]of b)if(n>=d)return(n/d).toFixed(2).replace(".",",")+" "+a+" TL";
+ return Math.floor(n).toLocaleString("tr")+" TL";}
+function mesajYaz(m){document.getElementById("mesaj").textContent=m;}
+function sayfaAc(ad,btn){
+ document.querySelectorAll(".sayfa").forEach(s=>s.classList.remove("aktif"));
+ document.getElementById("sayfa-"+ad).classList.add("aktif");
+ document.querySelectorAll("#menu button").forEach(b=>b.classList.remove("aktif"));
+ if(btn)btn.classList.add("aktif");
+ window.scrollTo(0,0);
 }
-function mesajYaz(m) { document.getElementById("mesaj").textContent = m; }
-function adDeger() { return document.getElementById("ad").value.trim(); }
-function sifreDeger() { return document.getElementById("sifre").value; }
-function sayfaAc(ad, btn) {
-  document.querySelectorAll(".sayfa").forEach(s => s.classList.remove("aktif"));
-  document.getElementById("sayfa-" + ad).classList.add("aktif");
-  document.querySelectorAll("#menu button").forEach(b => b.classList.remove("aktif"));
-  if (btn) btn.classList.add("aktif");
+function basarimListesi(){return[
+ ["İlk Milyar",oyuncu.toplamKazanc,1e9,"Toplam 1 Mr TL kazan."],
+ ["10 Milyar Kulübü",oyuncu.toplamKazanc,1e10,"Toplam 10 Mr TL kazan."],
+ ["100 Milyar Baronu",oyuncu.toplamKazanc,1e11,"Toplam 100 Mr TL kazan."],
+ ["Trilyoner Usta",oyuncu.toplamKazanc,1e12,"Toplam 1 Tr TL kazan."],
+ ["10.000 Tamir",oyuncu.tiklama,10000,"Toplam 10.000 kez tamir dokunuşu yap."],
+ ["50.000 Tamir",oyuncu.tiklama,50000,"Toplam 50.000 kez tamir dokunuşu yap."],
+ ["200 Yıldız",oyuncu.yildiz,200,"Prestijle toplam 200 yıldıza ulaş."],
+ ["500 Yıldız",oyuncu.yildiz,500,"Prestijle toplam 500 yıldıza ulaş."],
+ ["MertPhone Piyasada",oyuncu.yukseltmeler.mertphone?1:0,1,"Kendi telefon markan MertPhone'u kur."],
+ ["Yörüngede Servis",oyuncu.yukseltmeler.uzay?1:0,1,"Uzay İstasyonu Servisi'ni aç."]];}
+
+function goster(o){
+ oyuncu=o;
+ document.getElementById("girisKutusu").style.display="none";
+ document.getElementById("oyunKutusu").style.display="block";
+ document.getElementById("para").textContent="🪙 "+paraYaz(o.para);
+ document.getElementById("hapSaniye").textContent="⏱ Saniyede "+paraYaz(o.saniyeDegeri);
+ document.getElementById("hapTiklama").textContent="✦ Tıklama başına +"+paraYaz(o.tiklamaDegeri);
+ document.getElementById("hapYildiz").textContent="⭐ "+o.yildiz+" yıldız · kazanç +%"+(o.yildiz*10);
+ document.getElementById("hapMertPhone").style.display=o.yukseltmeler.mertphone?"inline-block":"none";
+ const acik=basarimListesi().filter(b=>b[1]>=b[2]).length;
+ document.getElementById("hapBasarim").textContent="🏆 "+acik+" başarım · +%"+(acik*2);
+ document.getElementById("hapProfil").textContent="👥 Profil: "+o.ad;
+ document.getElementById("hapVs").textContent="⚔️ VS · "+o.kupa+" kupa";
+ document.getElementById("hapTakim").textContent="👥 Takım Kodu: "+o.takimKodu;
+ document.getElementById("benimKodum").textContent=o.takimKodu;
+ document.getElementById("takimUyeleri").textContent="Takımdakiler: "+(o.takimUyeleri||[o.ad]).join(", ");
+ const passAdlari={pass:"🎟️ Pass aktif",passplus:"👑 Pass Plus aktif",sinirsiz:"👑 Sınırsız Plus · ∞ süresiz"};
+ const hapPass=document.getElementById("hapPass");
+ hapPass.style.display=o.passTur?"inline-block":"none";
+ if(o.passTur)hapPass.textContent=passAdlari[o.passTur]||o.passTur;
+ document.getElementById("passDurumKutu").style.display=o.passTur?"block":"none";
+ if(o.passTur)document.getElementById("passDurum").textContent=
+   o.passTur==="sinirsiz"?"Sınırsız Pass Plus çalışıyor · ∞ Süresiz aktif":passAdlari[o.passTur];
+ const passBtn=document.getElementById("passBtn");
+ passBtn.disabled=o.passTur==="sinirsiz";
+ passBtn.textContent=o.passTur==="sinirsiz"?"✔ Sınırsız Aktif":"Sınırsız Pass Plus Al · 500 Mn TL";
+ document.getElementById("prestijBilgi").textContent=
+   o.yildiz+" yıldızın var: tüm kazancın kalıcı +%"+(o.yildiz*10)+". Her yeni yıldız +%10 daha ekler. Prestij için 1 Mn TL lazım.";
+ document.getElementById("ayarProfil").textContent="Profil: "+o.ad+" · "+o.acilisSayisi+" giriş";
+ document.getElementById("adminPaneli").style.display=o.admin?"block":"none";
+ document.getElementById("basarimOzet").textContent=acik+"/10 başarım açıldı. Her başarım tüm kazancına kalıcı +%2 bonus verir.";
+ document.getElementById("basarimlar").innerHTML=basarimListesi().map(([ad,deger,hedef,aciklama])=>{
+  const oldu=deger>=hedef, yuzde=Math.min(100,Math.floor(deger/hedef*100));
+  return `<div class="kart" style="${oldu?"border-color:#ffb400":""}">
+   <div class="satir"><h3>${oldu?"🏆":"🔒"} ${ad}</h3>
+   <span class="hap ${oldu?"altin":""}">${oldu?"✔ Açıldı · +%2":"%"+yuzde}</span></div>
+   <div class="alt">${aciklama}</div>
+   <div class="etki">${paraYaz(Math.min(deger,hedef)).replace(" TL","")} / ${paraYaz(hedef).replace(" TL","")}</div>
+   <div class="cubukDis"><div class="cubuk" style="width:${yuzde}%;background:#ffb400"></div></div></div>`;
+ }).join("");
 }
-function basarimListesi() {
-  return [
-    ["İlk Tamir", oyuncu.tiklama >= 1], ["100 Tıklama", oyuncu.tiklama >= 100],
-    ["İlk Müşteri", oyuncu.isSayisi >= 1], ["50 Müşteri", oyuncu.isSayisi >= 50],
-    ["Milyoner", oyuncu.toplamKazanc >= 1000000], ["Milyarder", oyuncu.toplamKazanc >= 1000000000],
-    ["Pass Plus Sahibi", oyuncu.passPlus], ["Prestij Ustası", oyuncu.yildiz > 0],
-    ["VS Şampiyonu", oyuncu.kupa >= 10]
-  ];
+async function kayit(){mesajYaz("Sunucu uyanıyor, bekle...");
+ try{const s=await sor("/kayit",{ad:document.getElementById("ad").value.trim(),
+  sifre:document.getElementById("sifre").value});
+  mesajYaz(s.hata||"Kayıt oldun 🎉 Şimdi Giriş Yap'a bas.");}
+ catch{mesajYaz("Sunucuya ulaşılamadı, tekrar dene.");}}
+async function giris(){mesajYaz("Sunucu uyanıyor, bekle...");
+ try{const s=await sor("/giris",{ad:document.getElementById("ad").value.trim(),
+  sifre:document.getElementById("sifre").value});
+  if(s.hata)return mesajYaz(s.hata);
+  token=s.token;localStorage.setItem("token",token);
+  goster(s.oyuncu);listeleriGetir();
+  if(s.oyuncu.admin)adminListele();}
+ catch{mesajYaz("Sunucuya ulaşılamadı, tekrar dene.");}}
+
+async function listeleriGetir(){
+ const y=await sor("/yukseltmeler",null,"GET");
+ if(!y.hata)document.getElementById("liste").innerHTML=y.liste.map(u=>
+  `<div class="kart"><div class="satir">
+    <div><h3>${SIMGELER[u.id]||"🔧"} ${u.ad}</h3><span class="adet">x${u.adet}</span>
+    <div class="alt">${u.aciklama||""}</div>
+    <div class="etki">${u.tiklama?"Tıklama gücü +"+paraYaz(u.tiklama):""}
+    ${u.saniye?"Saniyede +"+paraYaz(u.saniye):""}</div></div>
+    <button class="altinBtn" onclick="satinAl('${u.id}')">🪙 ${paraYaz(u.fiyat)}</button>
+   </div></div>`).join("");
+ const i=await sor("/isler",null,"GET");
+ if(!i.hata){isListesi=i.liste;
+  document.getElementById("isler").innerHTML=i.liste.map(u=>
+   `<div class="kart"><h3>${u.ad}</h3>
+    <div class="alt">Ödül ${paraYaz(u.odul)} · ${u.tik} tıklama</div>
+    <button style="width:100%" id="isBtn-${u.id}" onclick="isBaslat('${u.id}')">Başlat</button>
+    <div class="cubukDis"><div class="cubuk" id="isCubuk-${u.id}"></div></div></div>`).join("");}
 }
-function goster(o) {
-  oyuncu = o;
-  document.getElementById("girisKutusu").style.display = "none";
-  document.getElementById("oyunKutusu").style.display = "block";
-  document.getElementById("para").textContent = "🪙 " + paraYaz(o.para);
-  document.getElementById("hapSaniye").textContent = "⏱ Saniyede " + paraYaz(o.saniyeDegeri);
-  document.getElementById("hapTiklama").textContent = "✦ Tıklama başına +" + paraYaz(o.tiklamaDegeri);
-  document.getElementById("hapYildiz").textContent = "⭐ " + o.yildiz + " yıldız · kazanç +%" + (o.yildiz * 10);
-  document.getElementById("hapMertPhone").style.display = o.yukseltmeler.mertphone ? "inline-block" : "none";
-  const basarimSayisi = basarimListesi().filter(b => b[1]).length;
-  document.getElementById("hapBasarim").textContent = "🏆 " + basarimSayisi + " başarım · +%" + (basarimSayisi * 2);
-  document.getElementById("hapProfil").textContent = "👥 Profil: " + o.ad;
-  document.getElementById("hapVs").textContent = "⚔️ VS · " + o.kupa + " kupa";
-  document.getElementById("hapPass").style.display = o.passPlus ? "inline-block" : "none";
-  document.getElementById("passBtn").disabled = o.passPlus;
-  if (o.passPlus) document.getElementById("passBilgi").textContent = "👑 Sınırsız Pass Plus aktif: kazanç x2, işler otomatik yapılıyor.";
-  document.getElementById("ayarProfil").textContent = "Profil: " + o.ad + " · " + o.acilisSayisi + " giriş";
-  document.getElementById("basarimlar").innerHTML =
-    basarimListesi().map(([ad, oldu]) => `<div class="satir"><span>${oldu ? "✅" : "🔒"} ${ad}</span></div>`).join("");
+async function isBaslat(id){
+ if(calisanIsler[id])return;
+ const is=isListesi.find(i=>i.id===id);calisanIsler[id]=true;
+ const btn=document.getElementById("isBtn-"+id),cubuk=document.getElementById("isCubuk-"+id);
+ document.getElementById("aktifIs").textContent="🔧 "+is.ad+" yapılıyor...";
+ document.getElementById("pcDurum").textContent=is.ad+" yazılıyor...";
+ let tik=0;
+ const aralik=setInterval(async()=>{
+  tik++;const yuzde=Math.floor(tik/is.tik*100);
+  btn.textContent="↻ Yapılıyor... %"+yuzde;cubuk.style.width=yuzde+"%";
+  document.getElementById("pcCubuk").style.width=yuzde+"%";
+  if(tik>=is.tik){clearInterval(aralik);delete calisanIsler[id];
+   const r=await sor("/is-bitir",{is:id});
+   btn.textContent="Başlat";cubuk.style.width="0%";
+   document.getElementById("pcCubuk").style.width="0%";
+   if(!r.hata){goster(r.oyuncu);
+    document.getElementById("aktifIs").textContent="✅ "+is.ad+" bitti, +"+paraYaz(r.odul)+" kazandın!";
+    document.getElementById("pcDurum").textContent="Bilgisayar hazır";}}
+ },400);
 }
-async function kayit() {
-  mesajYaz("Sunucu uyanıyor, bekle...");
-  try {
-    const s = await sor("/kayit", { ad: adDeger(), sifre: sifreDeger() });
-    mesajYaz(s.hata || "Kayıt oldun 🎉 Şimdi Giriş Yap'a bas.");
-  } catch { mesajYaz("Sunucuya ulaşılamadı, tekrar dene."); }
+async function tikla(e){
+ if(e){const u=document.createElement("div");u.className="ucan";
+  u.textContent="+"+paraYaz(oyuncu.tiklamaDegeri);
+  u.style.left=e.clientX+"px";u.style.top=e.clientY+"px";
+  document.body.appendChild(u);setTimeout(()=>u.remove(),900);}
+ const s=await sor("/tikla",{});
+ if(s.hata)alert(s.hata);else goster(s.oyuncu);
 }
-async function giris() {
-  mesajYaz("Sunucu uyanıyor, bekle...");
-  try {
-    const s = await sor("/giris", { ad: adDeger(), sifre: sifreDeger() });
-    if (s.hata) return mesajYaz(s.hata);
-    token = s.token; localStorage.setItem("token", token);
-    goster(s.oyuncu); listeleriGetir();
-  } catch { mesajYaz("Sunucuya ulaşılamadı, tekrar dene."); }
+async function satinAl(id){const s=await sor("/satin-al",{id});
+ if(s.hata)return alert(s.hata);goster(s.oyuncu);listeleriGetir();}
+async function passAl(){const s=await sor("/pass-plus",{});
+ if(s.hata)return alert(s.hata);goster(s.oyuncu);listeleriGetir();}
+async function prestij(){
+ if(!confirm("Prestij yaparsan paran ve yükseltmelerin sıfırlanır, yıldız kazanırsın. Emin misin?"))return;
+ const s=await sor("/prestij",{});
+ if(s.hata)return alert(s.hata);
+ alert("⭐ "+s.yeniYildiz+" yıldız kazandın!");goster(s.oyuncu);listeleriGetir();}
+
+// Takım kodu
+function kodKopyala(){navigator.clipboard&&navigator.clipboard.writeText(oyuncu.takimKodu);
+ alert("Takım kodun kopyalandı: "+oyuncu.takimKodu);}
+async function takimaKatil(){
+ const kod=document.getElementById("takimKoduInput").value.trim();
+ const s=await sor("/takima-katil",{kod});
+ if(s.hata)return alert(s.hata);
+ goster(s.oyuncu);alert("Takıma girdin 🎉 Takımdakiler: "+s.oyuncu.takimUyeleri.join(", "));}
+async function takimdanAyril(){const s=await sor("/takimdan-ayril",{});
+ if(!s.hata)goster(s.oyuncu);}
+
+// VS Hızlı Katıl
+async function vsHizli(){
+ const s=await sor("/vs-hizli",{});vsGoster(s);
+ clearInterval(vsZamanlayici);
+ vsZamanlayici=setInterval(async()=>vsGoster(await sor("/vs-durum",null,"GET")),1000);}
+async function vsTikla(){const s=await sor("/vs-tikla",{});
+ vsGoster({durum:"mactasin",mac:s.mac,kazanan:s.kazanan});}
+function vsGoster(s){
+ const bilgi=document.getElementById("vsBilgi"),btn=document.getElementById("vsTiklaBtn");
+ if(s.durum==="rakip-bekleniyor"){
+  bilgi.textContent="⏳ Rakip bekleniyor... Başka biri Hızlı Katıl'a basınca maç başlayacak.";return;}
+ if(!s.mac)return;const m=s.mac;
+ if(m.bittiMi){clearInterval(vsZamanlayici);btn.style.display="none";
+  bilgi.textContent=s.kazanan?("🏆 Kazanan: "+s.kazanan+" · Sen "+m.seninSkorun+" - "+m.rakipSkoru+" "+m.rakip)
+   :("🤝 Berabere! "+m.seninSkorun+" - "+m.rakipSkoru);
+  sor("/ben",null,"GET").then(b=>{if(!b.hata)goster(b.oyuncu);});}
+ else{btn.style.display="block";
+  bilgi.textContent="⚔️ Rakip: "+m.rakip+" · Kalan: "+m.kalanSaniye+" sn · Sen "+m.seninSkorun+" - "+m.rakipSkoru+" "+m.rakip;}
 }
-async function listeleriGetir() {
-  const y = await sor("/yukseltmeler", null, "GET");
-  if (!y.hata) document.getElementById("liste").innerHTML = y.liste.map(u =>
-    `<div class="satir"><span>${u.ad} (x${u.adet})<br>${paraYaz(u.fiyat)}</span>
-     <button onclick="satinAl('${u.id}')">Satın Al</button></div>`).join("");
-  const i = await sor("/isler", null, "GET");
-  if (!i.hata) {
-    isListesi = i.liste;
-    const simgeler = { telefon:"📱", tablet:"💻", pc:"🖥️", tv:"📺", rom:"💾", batarya:"🔋" };
-    document.getElementById("isler").innerHTML = i.liste.map(u =>
-      `<div class="satir"><span>${simgeler[u.id] || "🔧"} ${u.ad}<br>${u.tik} tıklama · ${paraYaz(u.odul)}</span>
-       <button onclick="isSec('${u.id}')">Al</button></div>`).join("");
-  }
-}
-function isSec(id) {
-  aktifIs = isListesi.find(i => i.id === id); isTik = 0;
-  document.getElementById("aktifIs").textContent = "🔧 " + aktifIs.ad + " geldi: 0/" + aktifIs.tik;
-  document.getElementById("isCubuk").style.width = "0%";
-}
-async function tikla(e) {
-  if (e) {
-    const u = document.createElement("div");
-    u.className = "ucan"; u.textContent = "+" + paraYaz(oyuncu.tiklamaDegeri);
-    u.style.left = e.clientX + "px"; u.style.top = e.clientY + "px";
-    document.body.appendChild(u); setTimeout(() => u.remove(), 900);
-  }
-  const s = await sor("/tikla", {});
-  if (!s.hata) goster(s.oyuncu);
-  if (aktifIs) {
-    isTik++;
-    document.getElementById("aktifIs").textContent = "🔧 " + aktifIs.ad + ": " + isTik + "/" + aktifIs.tik;
-    document.getElementById("isCubuk").style.width = (isTik / aktifIs.tik * 100) + "%";
-    if (isTik >= aktifIs.tik) {
-      const biten = aktifIs; aktifIs = null; isTik = 0;
-      const r = await sor("/is-bitir", { is: biten.id });
-      if (!r.hata) {
-        goster(r.oyuncu);
-        document.getElementById("aktifIs").textContent = "✅ " + biten.ad + " bitti, +" + paraYaz(r.odul) + " kazandın!";
-        document.getElementById("isCubuk").style.width = "0%";
-      }
-    }
-  }
-}
-async function satinAl(id) {
-  const s = await sor("/satin-al", { id });
-  if (s.hata) return alert(s.hata);
-  goster(s.oyuncu); listeleriGetir();
-}
-async function passAl() {
-  const s = await sor("/pass-plus", {});
-  if (s.hata) return alert(s.hata);
-  goster(s.oyuncu); listeleriGetir();
-}
-async function prestij() {
-  if (!confirm("Prestij yaparsan paran ve yükseltmelerin sıfırlanır, yıldız kazanırsın. Emin misin?")) return;
-  const s = await sor("/prestij", {});
-  if (s.hata) return alert(s.hata);
-  alert("⭐ " + s.yeniYildiz + " yıldız kazandın!");
-  goster(s.oyuncu); listeleriGetir();
-}
-setInterval(async () => {
-  if (!oyuncu || !oyuncu.passPlus) return;
-  const r = await sor("/is-bitir", { is: "telefon" });
-  if (!r.hata) goster(r.oyuncu);
-}, 5000);
-setInterval(async () => {
-  if (!token || !oyuncu) return;
-  const s = await sor("/ben", null, "GET");
-  if (!s.hata) goster(s.oyuncu);
-}, 10000);
-async function vsBul() {
-  const s = await sor("/vs-bul", {});
-  vsGoster(s);
-  clearInterval(vsZamanlayici);
-  vsZamanlayici = setInterval(async () => vsGoster(await sor("/vs-durum", null, "GET")), 1000);
-}
-async function vsTikla() {
-  const s = await sor("/vs-tikla", {});
-  vsGoster({ durum: "mactasin", mac: s.mac, kazanan: s.kazanan });
-}
-function vsGoster(s) {
-  const bilgi = document.getElementById("vsBilgi");
-  const btn = document.getElementById("vsTiklaBtn");
-  if (s.durum === "rakip-bekleniyor") { bilgi.textContent = "⏳ Rakip bekleniyor... Arkadaşın da Rakip Bul'a bassın."; return; }
-  if (!s.mac) return;
-  const m = s.mac;
-  if (m.bittiMi) {
-    clearInterval(vsZamanlayici); btn.style.display = "none";
-    bilgi.textContent = s.kazanan ? ("🏆 Kazanan: " + s.kazanan + " · Sen " + m.seninSkorun + " - " + m.rakipSkoru + " " + m.rakip)
-                                   : ("🤝 Berabere! " + m.seninSkorun + " - " + m.rakipSkoru);
-    sor("/ben", null, "GET").then(b => { if (!b.hata) goster(b.oyuncu); });
-  } else {
-    btn.style.display = "block";
-    bilgi.textContent = "⚔️ Rakip: " + m.rakip + " · Kalan: " + m.kalanSaniye + " sn · Sen " + m.seninSkorun + " - " + m.rakipSkoru + " " + m.rakip;
-  }
-}
-function cikis() { token = null; localStorage.removeItem("token"); location.reload(); }
-if (token) sor("/ben", null, "GET").then(s => {
-  if (!s.hata) { goster(s.oyuncu); listeleriGetir(); }
-}).catch(() => {});
+
+// Admin paneli
+function adminHedef(){return document.getElementById("adminHedef").value.trim();}
+function adminMesaj(m){document.getElementById("adminMesaj").textContent=m;}
+async function adminListele(){
+ const s=await sor("/admin/oyuncular",null,"GET");
+ if(s.hata)return adminMesaj(s.hata);
+ document.getElementById("adminListe").innerHTML=s.liste.map(o=>
+  `<div class="oyuncuSatir"><span><b>${o.ad}</b> ${o.banli?"🚫 BANLI":""}<br>
+   <span class="alt">${paraYaz(o.para)} · ${o.kupa} kupa · ⭐${o.yildiz} · ${o.passTur||"pass yok"} · ${o.takimKodu||""}</span></span>
+   <button class="ikinci" onclick="document.getElementById('adminHedef').value='${o.ad}'">Seç</button></div>`).join("");}
+async function adminPara(){
+ const s=await sor("/admin/para-gonder",{ad:adminHedef(),
+  miktar:Number(document.getElementById("adminMiktar").value)});
+ adminMesaj(s.hata||"💰 Para gönderildi");adminListele();}
+async function adminPass(){
+ const s=await sor("/admin/pass-gonder",{ad:adminHedef(),
+  tur:document.getElementById("adminPassTur").value});
+ adminMesaj(s.hata||"👑 Pass gönderildi");adminListele();}
+async function adminBan(banli){
+ const s=await sor("/admin/ban",{ad:adminHedef(),banli});
+ adminMesaj(s.hata||(banli?"🚫 Banlandı":"✅ Ban kaldırıldı"));adminListele();}
+
+// Pass otomatik iş yapar, saniyede otomatik tıklama
+setInterval(()=>{
+ if(!oyuncu||!oyuncu.passTur)return;
+ const bos=isListesi.find(i=>!calisanIsler[i.id]);
+ if(bos)isBaslat(bos.id);
+},3000);
+setInterval(async()=>{
+ if(!oyuncu||!oyuncu.passTur||oyuncu.passTur==="pass")return;
+ const adet=oyuncu.passTur==="sinirsiz"?8:2;
+ for(let i=0;i<adet;i++){const s=await sor("/tikla",{});if(!s.hata)goster(s.oyuncu);}
+},1000);
+setInterval(async()=>{
+ if(!token||!oyuncu)return;
+ const s=await sor("/ben",null,"GET");
+ if(s.hata&&s.hata.includes("ban")){alert("Hesabın banlanmış");cikis();return;}
+ if(!s.hata)goster(s.oyuncu);
+},10000);
+
+function cikis(){token=null;localStorage.removeItem("token");location.reload();}
+if(token)sor("/ben",null,"GET").then(s=>{
+ if(!s.hata){goster(s.oyuncu);listeleriGetir();if(s.oyuncu.admin)adminListele();}
+}).catch(()=>{});
 </script>
 </body>
 </html>
