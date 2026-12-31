@@ -1,7 +1,7 @@
 // Telefon Tamir Oyunu - Sunucu (【entity-MongoDB¦canonical_name=MongoDB】 kasali)
 const http = require("http");
 const crypto = require("crypto");
-const { MongoClient } = require("【entity-mongodb¦canonical_name=MongoDB】");
+const { MongoClient } = require("mongodb");
 
 const PORT = process.env.PORT || 3000;
 const ADMIN_ADI = "MertTech";
