@@ -4,7 +4,7 @@ const crypto = require("crypto");
 const { MongoClient } = require(" mongodb");
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_ADI = "MertTech";
+const ADMIN_ADI = "Mert.Tech";
 
 const KATALOG = {
   tornavida:        { ad:"Daha Iyi Tornavida", fiyat:50, tiklama:5, saniye:0, aciklama:"Tikir tikir tamir." },
