@@ -1,200 +1,318 @@
-const http=require("http"),fs=require("fs"),crypto=require("crypto");
-const PORT=process.env.PORT||3000, DOSYA=__dirname+"/veriler.json";
-const ADMIN="MertTech"; // admin paneli sadece bu hesapta
+// Telefon Tamir Oyunu - Sunucu (【entity-MongoDB¦canonical_name=MongoDB】 kasali)
+const http = require("http");
+const crypto = require("crypto");
+const { MongoClient } = require("【entity-mongodb¦canonical_name=MongoDB】");
 
-const KATALOG={
- tornavida:{ad:"Daha İyi Tornavida",aciklama:"Vidalar kendiliğinden açılıyor sanki.",fiyat:50,tiklama:1,saniye:0},
- stajyer:{ad:"Stajyer",aciklama:"Çay da yapıyor, ekran da söküyor.",fiyat:200,tiklama:0,saniye:1},
- acmaSeti:{ad:"Telefonu Açma Seti",aciklama:"Arka kapak açma aparatı. Batarya Değiştir işini açar.",fiyat:800,tiklama:3,saniye:0},
- ekranDegistirme:{ad:"Ekran Değiştirme",aciklama:"Kırık ekranı beklemez, hemen değiştir.",fiyat:3000,tiklama:6,saniye:0},
- bilgisayar:{ad:"Bilgisayar (PC)",aciklama:"Tezgâha PC kur. ROM At ve Resetle işlerini açar.",fiyat:10000,tiklama:3,saniye:8},
- lehim:{ad:"Lehim İstasyonu",aciklama:"Anakartlar artık korkutmuyor.",fiyat:25000,tiklama:16,saniye:12},
- sarjSoketi:{ad:"Şarj Soketi Değiştirme",aciklama:"Şarj olmuyor diyenler korksun.",fiyat:80000,tiklama:28,saniye:40},
- yedekBatarya:{ad:"Yedek Batarya Stoğu",aciklama:"Şişmiş bataryalar korksun.",fiyat:200000,tiklama:0,saniye:110},
- romServisi:{ad:"ROM Atma Servisi",aciklama:"Bilgisayardan ROM atmak artık rutin iş.",fiyat:600000,tiklama:55,saniye:0},
- ikinciTezgah:{ad:"İkinci Tezgah",aciklama:"Aynı anda iki telefon, iki kat iş.",fiyat:1500000,tiklama:90,saniye:260},
- hardReset:{ad:"Hard Reset / Format",aciklama:"Yazılım çökmüş telefonlara ustalık.",fiyat:4000000,tiklama:0,saniye:700},
- anakart:{ad:"Anakart Tamiri",aciklama:"Çip değişimi, kısa devre onarımı.",fiyat:12000000,tiklama:260,saniye:0},
- reklam:{ad:"Reklam Ver",aciklama:"Mahallede herkes dükkânı duydu.",fiyat:40000000,tiklama:0,saniye:2200},
- buyukTezgah:{ad:"Büyük Ekran Tezgâhı",aciklama:"Tablet ve TV'ler için kocaman tezgâh.",fiyat:150000000,tiklama:0,saniye:7000},
- sube:{ad:"Şube Aç",aciklama:"Artık tek dükkan yetmiyor.",fiyat:600000000,tiklama:0,saniye:20000},
- servisMinibusu:{ad:"Servis Minibüsü",aciklama:"Evden al, tamir et, eve bırak.",fiyat:3000000000,tiklama:1800,saniye:0},
- yedekParcaDeposu:{ad:"Yedek Parça Deposu",aciklama:"Ekran, batarya, anakart... dağ gibi stok.",fiyat:15000000000,tiklama:0,saniye:80000},
- teknolojiMagazasi:{ad:"Teknoloji Mağazası Zinciri",aciklama:"Her şehirde bir noktan var.",fiyat:80000000000,tiklama:0,saniye:240000},
- yedekParcaFabrikasi:{ad:"Yedek Parça Fabrikası",aciklama:"Ekranı, bataryayı artık kendin üretiyorsun.",fiyat:500000000000,tiklama:0,saniye:400000},
- mertphone:{ad:"MertPhone Markası",aciklama:"Kendi telefon markanı çıkar.",fiyat:3000000000000,tiklama:50000,saniye:1000000},
- holding:{ad:"Teknoloji Holdingi / MertTech Tower",aciklama:"Şehrin en yüksek kulesi senin.",fiyat:20000000000000,tiklama:0,saniye:5000000},
- uzay:{ad:"Uzay İstasyonu Servisi",aciklama:"Astronotların telefonu mu bozuldu?",fiyat:100000000000000,tiklama:0,saniye:20000000}
+const PORT = process.env.PORT || 3000;
+const ADMIN_ADI = "MertTech";
+
+const KATALOG = {
+  tornavida:        { ad:"Daha Iyi Tornavida", fiyat:50, tiklama:5, saniye:0, aciklama:"Tikir tikir tamir." },
+  stajyer:          { ad:"Stajyer", fiyat:200, tiklama:0, saniye:2, aciklama:"Sen yokken de calisir." },
+  acmaSeti:         { ad:"Telefon Acma Seti", fiyat:600, tiklama:15, saniye:0, aciklama:"Kapaklari catlatmadan ac." },
+  ekranDegistirme:  { ad:"Ekran Degistirme", fiyat:1500, tiklama:0, saniye:12, aciklama:"Kirik ekranlar sende." },
+  bilgisayar:       { ad:"Tamir Bilgisayari", fiyat:4000, tiklama:40, saniye:0, aciklama:"ROM atma, resetleme." },
+  lehim:            { ad:"Lehim Istasyonu", fiyat:10000, tiklama:0, saniye:60, aciklama:"Anakart tamiri." },
+  sarjSoketi:       { ad:"Sarj Soketi Stogu", fiyat:25000, tiklama:120, saniye:0, aciklama:"Herkesin soketi bozuk." },
+  yedekBatarya:     { ad:"Yedek Batarya Stogu", fiyat:60000, tiklama:0, saniye:300, aciklama:"Batarya degisimi sende." },
+  romServisi:       { ad:"ROM Atma Servisi", fiyat:150000, tiklama:350, saniye:0, aciklama:"Yazilim isleri." },
+  ikinciTezgah:     { ad:"Ikinci Tezgah", fiyat:400000, tiklama:0, saniye:1200, aciklama:"Iki musteri birden." },
+  hardReset:        { ad:"Hard Reset Ustaligi", fiyat:1000000, tiklama:1200, saniye:0, aciklama:"Sifreyi unutanlar sende." },
+  anakart:          { ad:"Anakart Laboratuvari", fiyat:3000000, tiklama:0, saniye:6000, aciklama:"Mikroskop altinda tamir." },
+  reklam:           { ad:"Reklam Panosu", fiyat:8000000, tiklama:4000, saniye:0, aciklama:"Butun mahalle seni taniyor." },
+  buyukTezgah:      { ad:"Buyuk Tezgah", fiyat:20000000, tiklama:0, saniye:30000, aciklama:"TV bile sigiyor." },
+  sube:             { ad:"Sube Ac", fiyat:60000000, tiklama:15000, saniye:0, aciklama:"Ikinci dukkan." },
+  servisMinibusu:   { ad:"Servis Minibusu", fiyat:180000000, tiklama:0, saniye:150000, aciklama:"Evden al, tamir et, gotur." },
+  yedekParcaDeposu: { ad:"Yedek Parca Deposu", fiyat:500000000, tiklama:60000, saniye:0, aciklama:"Parca sikintisi yok." },
+  teknolojiMagazasi: { ad:"Teknoloji Magazasi", fiyat:1500000000, tiklama:0, saniye:800000, aciklama:"Satis da var artik." },
+  yedekParcaFabrikasi:{ ad:"Yedek Parca Fabrikasi", fiyat:5000000000, tiklama:250000, saniye:0, aciklama:"Parcayi kendin uret." },
+  mertphone:        { ad:"MertPhone Markasi", fiyat:20000000000, tiklama:1000000, saniye:3000000, aciklama:"Kendi telefon markan!" },
+  holding:          { ad:"MertTech Holding", fiyat:100000000000, tiklama:0, saniye:20000000, aciklama:"Sehir senin." },
+  uzay:             { ad:"Uzay Istasyonu Servisi", fiyat:1000000000000, tiklama:10000000, saniye:100000000, aciklama:"Yorungede tamir." },
 };
-const ISLER=[
- {id:"telefon",ad:"Telefon Tamiri",tik:10,odul:100},
- {id:"rom",ad:"ROM At",tik:15,odul:300},
- {id:"reset",ad:"Resetle / Format At",tik:12,odul:250},
- {id:"batarya",ad:"Batarya Değiştir",tik:14,odul:350},
- {id:"ekran",ad:"Ekran Değiştir",tik:14,odul:400},
- {id:"tablet",ad:"Tablet Tamiri",tik:18,odul:600},
- {id:"pc",ad:"PC Tamiri",tik:22,odul:1000},
- {id:"tv",ad:"TV Tamiri",tik:25,odul:1500}
+const ISLER = [
+  { id:"ekran", ad:"📱 Telefon Ekran Degisimi", odul:300, tik:5 },
+  { id:"batarya", ad:"🔋 Batarya Degisimi", odul:800, tik:8 },
+  { id:"rom", ad:"💻 ROM Atma", odul:2000, tik:10 },
+  { id:"reset", ad:"♻️ Hard Reset", odul:5000, tik:12 },
+  { id:"tablet", ad:"📱 Tablet Tamiri", odul:12000, tik:15 },
+  { id:"pc", ad:"💻 PC Tamiri", odul:30000, tik:18 },
+  { id:"tv", ad:"📺 TV Tamiri", odul:80000, tik:22 },
+  { id:"anakartIs", ad:"🧠 Anakart Tamiri", odul:200000, tik:28 },
 ];
 
-function fiyat(id,adet){return Math.round(KATALOG[id].fiyat*Math.pow(1.15,adet));}
-function passAktif(o){return o.passTur==="sinirsiz"||(o.passBitis&&o.passBitis>Date.now());}
-function carpan(o){
- let c=1+(o.yildiz||0)*0.1;
- if(passAktif(o)&&(o.passTur==="passplus"||o.passTur==="sinirsiz"))c*=2;
- return c;
+// ---------- Kasa (【entity-MongoDB¦canonical_name=MongoDB】) ----------
+let koleksiyon = null;
+const veriler = { oyuncular: {} };
+const kaydetZamanlayici = {};
+function kaydet(oyuncu) {
+  if (!koleksiyon || !oyuncu) return;
+  clearTimeout(kaydetZamanlayici[oyuncu.ad]);
+  kaydetZamanlayici[oyuncu.ad] = setTimeout(() => {
+    const kopya = { ...oyuncu }; delete kopya._id;
+    koleksiyon.replaceOne({ _id: oyuncu.ad }, kopya, { upsert: true })
+      .catch(e => console.log("Kayit hatasi:", e.message));
+  }, 400);
 }
-function tiklamaDegeri(o){let d=10;for(const id in o.yukseltmeler)if(KATALOG[id])d+=KATALOG[id].tiklama*o.yukseltmeler[id];return Math.round(d*carpan(o));}
-function saniyeDegeri(o){let d=0;for(const id in o.yukseltmeler)if(KATALOG[id])d+=KATALOG[id].saniye*o.yukseltmeler[id];return Math.round(d*carpan(o));}
-function pasif(o){const s=Date.now(),g=Math.min((s-(o.sonGorulme||s))/1000,8*3600);o.para+=Math.floor(g*saniyeDegeri(o));o.sonGorulme=s;}
-function oku(){try{return JSON.parse(fs.readFileSync(DOSYA,"utf8"));}catch{return{oyuncular:{}};}}
-function kaydet(v){fs.writeFileSync(DOSYA,JSON.stringify(v,null,2));}
-function karistir(s,t){return crypto.scryptSync(s,t,64).toString("hex");}
-function kodUret(v){let k;do{k="MT-"+crypto.randomBytes(3).toString("hex").toUpperCase();}while(Object.values(v.oyuncular).some(o=>o.takimKodu===k));return k;}
-function bilgi(o,v){
- const takimUyeleri=v?Object.values(v.oyuncular).filter(x=>x.takim===o.takim).map(x=>x.ad):[o.ad];
- return{ad:o.ad,para:o.para,yildiz:o.yildiz,tiklama:o.tiklama,acilisSayisi:o.acilisSayisi,
- kupa:o.kupa,yukseltmeler:o.yukseltmeler,isSayisi:o.isSayisi||0,toplamKazanc:o.toplamKazanc||0,
- passPlus:o.passTur==="sinirsiz",passTur:passAktif(o)?o.passTur:null,passBitis:o.passBitis||null,
- takimKodu:o.takimKodu,takim:o.takim,takimUyeleri,admin:o.ad===ADMIN,
- tiklamaDegeri:tiklamaDegeri(o),saniyeDegeri:saniyeDegeri(o)};
+async function kasayaBaglan() {
+  if (!process.env.MONGODB_URI) { console.log("MONGODB_URI yok, kasa bagli degil"); return; }
+  try {
+    const istemci = new MongoClient(process.env.MONGODB_URI);
+    await istemci.connect();
+    koleksiyon = istemci.db("oyun").collection("oyuncular");
+    const hepsi = await koleksiyon.find({}).toArray();
+    for (const o of hepsi) { delete o._id; veriler.oyuncular[o.ad] = o; }
+    console.log("Kasaya baglanildi, oyuncu sayisi:", hepsi.length);
+  } catch (e) { console.log("Kasa baglanti hatasi:", e.message); }
 }
 
-const oturumlar={};
-let bekleyen=null;const maclar={},oyuncununMaci={};
-function macDurumu(m,ad){const r=m.oyuncular.find(o=>o!==ad),k=Math.max(0,Math.ceil((m.bitis-Date.now())/1000));
- return{rakip:r,kalanSaniye:k,seninSkorun:m.skorlar[ad],rakipSkoru:m.skorlar[r],bittiMi:k===0};}
-function maciBitir(m,v){if(m.odulVerildi)return;m.odulVerildi=true;const[a,b]=m.oyuncular;
- m.kazanan=m.skorlar[a]===m.skorlar[b]?null:(m.skorlar[a]>m.skorlar[b]?a:b);
- if(m.kazanan&&v.oyuncular[m.kazanan]){v.oyuncular[m.kazanan].kupa+=10;v.oyuncular[m.kazanan].para+=500;
-  const kay=m.kazanan===a?b:a;if(v.oyuncular[kay])v.oyuncular[kay].kupa=Math.max(0,v.oyuncular[kay].kupa-3);}
- kaydet(v);}
+// ---------- Hesaplar ----------
+function fiyatHesapla(id, adet) { return Math.round(KATALOG[id].fiyat * Math.pow(1.5, adet)); }
+function basarimSayisi(o) {
+  const hedefler = [[o.toplamKazanc,1e9],[o.toplamKazanc,1e10],[o.toplamKazanc,1e11],
+    [o.toplamKazanc,1e12],[o.tiklama,10000],[o.tiklama,50000],[o.yildiz,200],[o.yildiz,500],
+    [o.yukseltmeler.mertphone?1:0,1],[o.yukseltmeler.uzay?1:0,1]];
+  return hedefler.filter(([d,h]) => d >= h).length;
+}
+function passAktif(o) {
+  if (!o.passTur) return null;
+  if (o.passTur === "sinirsiz") return "sinirsiz";
+  if (o.passBitis && Date.now() > o.passBitis) { o.passTur = null; o.passBitis = null; kaydet(o); return null; }
+  return o.passTur;
+}
+function carpan(o) {
+  let c = (1 + o.yildiz * 0.1) * (1 + basarimSayisi(o) * 0.02);
+  const p = passAktif(o);
+  if (p === "passplus" || p === "sinirsiz") c *= 2;
+  return c;
+}
+function tiklamaDegeri(o) {
+  let d = 10;
+  for (const id in o.yukseltmeler) if (KATALOG[id]) d += KATALOG[id].tiklama * o.yukseltmeler[id];
+  return Math.floor(d * carpan(o));
+}
+function saniyeDegeri(o) {
+  let d = 0;
+  for (const id in o.yukseltmeler) if (KATALOG[id]) d += KATALOG[id].saniye * o.yukseltmeler[id];
+  return Math.floor(d * carpan(o));
+}
+function pasifKazancEkle(o) {
+  const simdi = Date.now();
+  const gecen = Math.min((simdi - (o.sonGorulme || simdi)) / 1000, 8 * 3600);
+  const kazanc = Math.floor(gecen * saniyeDegeri(o));
+  o.para += kazanc; o.toplamKazanc += kazanc; o.sonGorulme = simdi;
+}
+function sifreKaristir(s, tuz) { return crypto.scryptSync(s, tuz, 64).toString("hex"); }
+function yeniKod() {
+  let kod;
+  do { kod = "MT-" + crypto.randomBytes(3).toString("hex").toUpperCase(); }
+  while (Object.values(veriler.oyuncular).some(o => o.takimKodu === kod));
+  return kod;
+}
+function oyuncuBilgisi(o) {
+  return { ad:o.ad, para:o.para, yildiz:o.yildiz, tiklama:o.tiklama, toplamKazanc:o.toplamKazanc,
+    acilisSayisi:o.acilisSayisi, kupa:o.kupa, yukseltmeler:o.yukseltmeler,
+    tiklamaDegeri:tiklamaDegeri(o), saniyeDegeri:saniyeDegeri(o),
+    takimKodu:o.takimKodu,
+    takimUyeleri:Object.values(veriler.oyuncular).filter(x=>x.takimKodu===o.takimKodu).map(x=>x.ad),
+    passTur:passAktif(o), admin:o.ad.toLowerCase()===ADMIN_ADI.toLowerCase() };
+}
 
-function cevap(res,kod,nesne){res.writeHead(kod,{"Content-Type":"application/json; charset=utf-8",
- "Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"Content-Type, Authorization",
- "Access-Control-Allow-Methods":"GET, POST, OPTIONS"});res.end(JSON.stringify(nesne));}
-function govde(req){return new Promise(r=>{let d="";req.on("data",p=>d+=p);
- req.on("end",()=>{try{r(JSON.parse(d||"{}"));}catch{r({});}});});}
+// ---------- VS ----------
+const oturumlar = {};
+let bekleyenOyuncu = null;
+const maclar = {}, oyuncununMaci = {};
+function macDurumu(mac, ad) {
+  const rakip = mac.oyuncular.find(o => o !== ad);
+  const kalan = Math.max(0, Math.ceil((mac.bitis - Date.now()) / 1000));
+  return { macId:mac.id, rakip, kalanSaniye:kalan, seninSkorun:mac.skorlar[ad],
+    rakipSkoru:mac.skorlar[rakip], bittiMi:kalan===0 };
+}
+function maciBitir(mac) {
+  if (mac.odulVerildi) return;
+  mac.odulVerildi = true;
+  const [a,b] = mac.oyuncular;
+  const kazanan = mac.skorlar[a]===mac.skorlar[b] ? null : (mac.skorlar[a]>mac.skorlar[b]?a:b);
+  mac.kazanan = kazanan;
+  if (kazanan) {
+    const k = veriler.oyuncular[kazanan], y = veriler.oyuncular[kazanan===a?b:a];
+    k.kupa += 10; k.para += 500; k.toplamKazanc += 500;
+    y.kupa = Math.max(0, y.kupa - 3);
+    kaydet(k); kaydet(y);
+  }
+}
 
-http.createServer(async(req,res)=>{
- const yol=req.url;
- if(req.method==="OPTIONS")return cevap(res,200,{});
- if(req.method==="GET"&&yol==="/")return cevap(res,200,{mesaj:"Telefon Tamir sunucusu calisiyor"});
+// ---------- Sunucu ----------
+function cevapGonder(res, kod, nesne) {
+  res.writeHead(kod, { "Content-Type":"application/json; charset=utf-8",
+    "Access-Control-Allow-Origin":"*", "Access-Control-Allow-Headers":"Content-Type, Authorization",
+    "Access-Control-Allow-Methods":"GET, POST, OPTIONS" });
+  res.end(JSON.stringify(nesne));
+}
+function govdeOku(req) {
+  return new Promise(resolve => { let v=""; req.on("data",p=>v+=p);
+    req.on("end",()=>{ try{resolve(JSON.parse(v||"{}"));}catch{resolve({});} }); });
+}
 
- if(req.method==="POST"&&yol==="/kayit"){
-  const{ad,sifre}=await govde(req);
-  if(!ad||!sifre||sifre.length<4)return cevap(res,400,{hata:"Ad ve en az 4 harfli şifre lazım"});
-  const v=oku();if(v.oyuncular[ad])return cevap(res,400,{hata:"Bu ad alınmış"});
-  const tuz=crypto.randomBytes(16).toString("hex"),kod=kodUret(v);
-  v.oyuncular[ad]={ad,tuz,sifreHash:karistir(sifre,tuz),para:0,yildiz:0,tiklama:0,
-   acilisSayisi:0,kupa:0,yukseltmeler:{},isSayisi:0,toplamKazanc:0,passTur:null,passBitis:null,
-   takimKodu:kod,takim:kod,banli:false,sonGorulme:Date.now()};
-  kaydet(v);return cevap(res,200,{mesaj:"Kayıt oldun, şimdi giriş yap"});
- }
- if(req.method==="POST"&&yol==="/giris"){
-  const{ad,sifre}=await govde(req),v=oku(),o=v.oyuncular[ad];
-  if(!o||karistir(sifre||"",o.tuz)!==o.sifreHash)return cevap(res,401,{hata:"Ad veya şifre yanlış"});
-  if(o.banli)return cevap(res,403,{hata:"Hesabın banlanmış"});
-  if(!o.takimKodu){o.takimKodu=kodUret(v);o.takim=o.takimKodu;}
-  o.acilisSayisi+=1;pasif(o);kaydet(v);
-  const t=crypto.randomBytes(32).toString("hex");oturumlar[t]=ad;
-  return cevap(res,200,{token:t,oyuncu:bilgi(o,v)});
- }
+const sunucu = http.createServer(async (req, res) => {
+  const yol = req.url;
+  if (req.method === "OPTIONS") return cevapGonder(res, 200, {});
+  if (req.method === "GET" && yol === "/")
+    return cevapGonder(res, 200, { mesaj:"Telefon Tamir sunucusu calisiyor",
+      kasa: koleksiyon ? "bagli" : "bagli degil",
+      oyuncuSayisi: Object.keys(veriler.oyuncular).length });
 
- const ad=oturumlar[(req.headers.authorization||"").replace("Bearer ","")];
- if(!ad)return cevap(res,401,{hata:"Önce giriş yap"});
- const v=oku(),o=v.oyuncular[ad];
- if(!o)return cevap(res,401,{hata:"Hesap bulunamadı"});
- if(o.banli)return cevap(res,403,{hata:"Hesabın banlanmış"});
- pasif(o);
+  if (req.method === "POST" && yol === "/kayit") {
+    const { ad, sifre } = await govdeOku(req);
+    if (!ad || !sifre || sifre.length < 4)
+      return cevapGonder(res, 400, { hata:"Ad ve en az 4 harfli sifre lazim" });
+    if (veriler.oyuncular[ad]) return cevapGonder(res, 400, { hata:"Bu ad alinmis" });
+    const tuz = crypto.randomBytes(16).toString("hex");
+    veriler.oyuncular[ad] = { ad, tuz, sifreHash:sifreKaristir(sifre,tuz), para:0, yildiz:0,
+      tiklama:0, toplamKazanc:0, acilisSayisi:0, kupa:0, yukseltmeler:{},
+      sonGorulme:Date.now(), takimKodu:yeniKod(), passTur:null, passBitis:null, banli:false,
+      kayitTarihi:new Date().toISOString() };
+    kaydet(veriler.oyuncular[ad]);
+    return cevapGonder(res, 200, { mesaj:"Kayit oldun, simdi giris yap" });
+  }
+  if (req.method === "POST" && yol === "/giris") {
+    const { ad, sifre } = await govdeOku(req);
+    const o = veriler.oyuncular[ad];
+    if (!o || sifreKaristir(sifre||"", o.tuz) !== o.sifreHash)
+      return cevapGonder(res, 401, { hata:"Ad veya sifre yanlis" });
+    if (o.banli) return cevapGonder(res, 403, { hata:"Hesabin banlanmis" });
+    o.acilisSayisi += 1; pasifKazancEkle(o); kaydet(o);
+    const token = crypto.randomBytes(32).toString("hex");
+    oturumlar[token] = ad;
+    return cevapGonder(res, 200, { token, oyuncu:oyuncuBilgisi(o) });
+  }
 
- if(req.method==="GET"&&yol==="/ben"){kaydet(v);return cevap(res,200,{oyuncu:bilgi(o,v)});}
- if(req.method==="POST"&&yol==="/tikla"){o.tiklama+=1;const k=tiklamaDegeri(o);
-  o.para+=k;o.toplamKazanc=(o.toplamKazanc||0)+k;kaydet(v);
-  return cevap(res,200,{oyuncu:bilgi(o,v)});}
- if(req.method==="GET"&&yol==="/yukseltmeler"){
-  return cevap(res,200,{liste:Object.keys(KATALOG).map(id=>({id,ad:KATALOG[id].ad,
-   aciklama:KATALOG[id].aciklama,adet:o.yukseltmeler[id]||0,
-   fiyat:fiyat(id,o.yukseltmeler[id]||0),tiklama:KATALOG[id].tiklama,saniye:KATALOG[id].saniye}))});}
- if(req.method==="POST"&&yol==="/satin-al"){
-  const{id}=await govde(req);if(!KATALOG[id])return cevap(res,400,{hata:"Böyle bir yükseltme yok"});
-  const adet=o.yukseltmeler[id]||0,f=fiyat(id,adet);
-  if(o.para<f)return cevap(res,400,{hata:"Paran yetmiyor"});
-  o.para-=f;o.yukseltmeler[id]=adet+1;kaydet(v);
-  return cevap(res,200,{oyuncu:bilgi(o,v)});}
- if(req.method==="GET"&&yol==="/isler")return cevap(res,200,{liste:ISLER});
- if(req.method==="POST"&&yol==="/is-bitir"){
-  const{is}=await govde(req),bul=ISLER.find(i=>i.id===is);
-  if(!bul)return cevap(res,400,{hata:"Böyle bir iş yok"});
-  const odul=Math.round(bul.odul*carpan(o)*(1+saniyeDegeri(o)/10000));
-  o.para+=odul;o.toplamKazanc=(o.toplamKazanc||0)+odul;o.isSayisi=(o.isSayisi||0)+1;kaydet(v);
-  return cevap(res,200,{odul,oyuncu:bilgi(o,v)});}
- if(req.method==="POST"&&yol==="/pass-plus"){
-  if(o.passTur==="sinirsiz")return cevap(res,400,{hata:"Zaten Sınırsız Pass Plus'ın var"});
-  if(o.para<500000000)return cevap(res,400,{hata:"Sınırsız Pass Plus 500 Mn TL"});
-  o.para-=500000000;o.passTur="sinirsiz";o.passBitis=null;kaydet(v);
-  return cevap(res,200,{oyuncu:bilgi(o,v)});}
- if(req.method==="POST"&&yol==="/prestij"){
-  if(o.para<1000000)return cevap(res,400,{hata:"Prestij için 1 Mn TL lazım"});
-  const yeni=Math.max(1,Math.floor(Math.sqrt(o.para/1000000)));
-  o.yildiz+=yeni;o.para=0;o.yukseltmeler={};kaydet(v);
-  return cevap(res,200,{yeniYildiz:yeni,oyuncu:bilgi(o,v)});}
+  const token = (req.headers.authorization||"").replace("Bearer ","");
+  const oyuncuAdi = oturumlar[token];
+  if (!oyuncuAdi) return cevapGonder(res, 401, { hata:"Once giris yap" });
+  const oyuncu = veriler.oyuncular[oyuncuAdi];
+  if (!oyuncu) return cevapGonder(res, 401, { hata:"Once giris yap" });
+  if (oyuncu.banli) return cevapGonder(res, 403, { hata:"Hesabin banlanmis" });
+  pasifKazancEkle(oyuncu);
+  const adminMi = oyuncuAdi.toLowerCase() === ADMIN_ADI.toLowerCase();
 
- // Takım kodu: kodunu yazan senin takımına girer, arkadaş ekleme yok
- if(req.method==="POST"&&yol==="/takima-katil"){
-  const{kod}=await govde(req);
-  const sahip=Object.values(v.oyuncular).find(x=>x.takimKodu===(kod||"").trim().toUpperCase());
-  if(!sahip)return cevap(res,404,{hata:"Böyle bir takım kodu yok"});
-  o.takim=sahip.takimKodu;kaydet(v);
-  return cevap(res,200,{oyuncu:bilgi(o,v)});}
- if(req.method==="POST"&&yol==="/takimdan-ayril"){o.takim=o.takimKodu;kaydet(v);
-  return cevap(res,200,{oyuncu:bilgi(o,v)});}
+  if (req.method==="GET" && yol==="/ben") { kaydet(oyuncu);
+    return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)}); }
 
- // VS Hızlı Katıl: sunucuda bekleyen başka biriyle eşleşirsin
- if(req.method==="POST"&&(yol==="/vs-hizli"||yol==="/vs-bul")){
-  const mevcut=maclar[oyuncununMaci[ad]];
-  if(mevcut&&Date.now()<mevcut.bitis)
-   return cevap(res,200,{durum:"mactasin",mac:macDurumu(mevcut,ad)});
-  if(bekleyen&&bekleyen!==ad&&v.oyuncular[bekleyen]&&!v.oyuncular[bekleyen].banli){
-   const m={id:crypto.randomBytes(4).toString("hex"),oyuncular:[bekleyen,ad],
-    skorlar:{[bekleyen]:0,[ad]:0},bitis:Date.now()+15000,odulVerildi:false};
-   maclar[m.id]=m;oyuncununMaci[bekleyen]=m.id;oyuncununMaci[ad]=m.id;bekleyen=null;
-   return cevap(res,200,{durum:"mac-basladi",mac:macDurumu(m,ad)});}
-  bekleyen=ad;return cevap(res,200,{durum:"rakip-bekleniyor"});}
- if(req.method==="POST"&&yol==="/vs-tikla"){
-  const m=maclar[oyuncununMaci[ad]];if(!m)return cevap(res,400,{hata:"Maçta değilsin"});
-  if(Date.now()<m.bitis)m.skorlar[ad]+=1;else maciBitir(m,v);
-  return cevap(res,200,{mac:macDurumu(m,ad),kazanan:m.kazanan||null});}
- if(req.method==="GET"&&yol==="/vs-durum"){
-  const m=maclar[oyuncununMaci[ad]];
-  if(!m)return cevap(res,200,{durum:bekleyen===ad?"rakip-bekleniyor":"macta-degilsin"});
-  if(Date.now()>=m.bitis)maciBitir(m,v);
-  return cevap(res,200,{durum:"mactasin",mac:macDurumu(m,ad),kazanan:m.kazanan||null});}
+  if (req.method==="POST" && yol==="/tikla") {
+    oyuncu.tiklama += 1;
+    const k = tiklamaDegeri(oyuncu);
+    oyuncu.para += k; oyuncu.toplamKazanc += k; kaydet(oyuncu);
+    return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});
+  }
+  if (req.method==="GET" && yol==="/yukseltmeler") {
+    const liste = Object.keys(KATALOG).map(id => ({ id, ad:KATALOG[id].ad,
+      aciklama:KATALOG[id].aciklama, adet:oyuncu.yukseltmeler[id]||0,
+      fiyat:fiyatHesapla(id, oyuncu.yukseltmeler[id]||0),
+      tiklama:KATALOG[id].tiklama, saniye:KATALOG[id].saniye }));
+    return cevapGonder(res,200,{liste, para:oyuncu.para});
+  }
+  if (req.method==="POST" && yol==="/satin-al") {
+    const { id } = await govdeOku(req);
+    if (!KATALOG[id]) return cevapGonder(res,400,{hata:"Boyle bir yukseltme yok"});
+    const adet = oyuncu.yukseltmeler[id]||0, fiyat = fiyatHesapla(id,adet);
+    if (oyuncu.para < fiyat) return cevapGonder(res,400,{hata:"Paran yetmiyor", fiyat});
+    oyuncu.para -= fiyat; oyuncu.yukseltmeler[id] = adet+1; kaydet(oyuncu);
+    return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});
+  }
+  if (req.method==="GET" && yol==="/isler")
+    return cevapGonder(res,200,{liste:ISLER});
+  if (req.method==="POST" && yol==="/is-bitir") {
+    const { is } = await govdeOku(req);
+    const bulunan = ISLER.find(i=>i.id===is);
+    if (!bulunan) return cevapGonder(res,400,{hata:"Boyle bir is yok"});
+    const odul = Math.floor(bulunan.odul * carpan(oyuncu));
+    oyuncu.para += odul; oyuncu.toplamKazanc += odul; kaydet(oyuncu);
+    return cevapGonder(res,200,{odul, oyuncu:oyuncuBilgisi(oyuncu)});
+  }
+  if (req.method==="POST" && yol==="/pass-plus") {
+    if (passAktif(oyuncu)==="sinirsiz") return cevapGonder(res,400,{hata:"Zaten sinirsiz passin var"});
+    const fiyat = 500000000;
+    if (oyuncu.para < fiyat) return cevapGonder(res,400,{hata:"Paran yetmiyor, 500 Mn TL lazim"});
+    oyuncu.para -= fiyat; oyuncu.passTur = "sinirsiz"; oyuncu.passBitis = null; kaydet(oyuncu);
+    return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});
+  }
+  if (req.method==="POST" && yol==="/prestij") {
+    if (oyuncu.para < 1000000) return cevapGonder(res,400,{hata:"Prestij icin 1 Mn TL lazim"});
+    const yeni = Math.max(1, Math.floor(Math.sqrt(oyuncu.para/1000000)));
+    oyuncu.yildiz += yeni; oyuncu.para = 0; oyuncu.yukseltmeler = {}; kaydet(oyuncu);
+    return cevapGonder(res,200,{yeniYildiz:yeni, oyuncu:oyuncuBilgisi(oyuncu)});
+  }
+  if (req.method==="POST" && yol==="/takima-katil") {
+    const { kod } = await govdeOku(req);
+    const temiz = (kod||"").trim().toUpperCase();
+    const sahip = Object.values(veriler.oyuncular).find(o=>o.takimKodu===temiz);
+    if (!sahip) return cevapGonder(res,400,{hata:"Boyle bir takim kodu yok"});
+    oyuncu.takimKodu = temiz; kaydet(oyuncu);
+    return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});
+  }
+  if (req.method==="POST" && yol==="/takimdan-ayril") {
+    oyuncu.takimKodu = yeniKod(); kaydet(oyuncu);
+    return cevapGonder(res,200,{oyuncu:oyuncuBilgisi(oyuncu)});
+  }
+  if (req.method==="POST" && (yol==="/vs-hizli" || yol==="/vs-bul")) {
+    if (oyuncununMaci[oyuncuAdi] && maclar[oyuncununMaci[oyuncuAdi]] &&
+        Date.now() < maclar[oyuncununMaci[oyuncuAdi]].bitis)
+      return cevapGonder(res,200,{durum:"mactasin", mac:macDurumu(maclar[oyuncununMaci[oyuncuAdi]],oyuncuAdi)});
+    if (bekleyenOyuncu && bekleyenOyuncu!==oyuncuAdi && veriler.oyuncular[bekleyenOyuncu]) {
+      const mac = { id:crypto.randomBytes(4).toString("hex"),
+        oyuncular:[bekleyenOyuncu,oyuncuAdi],
+        skorlar:{[bekleyenOyuncu]:0,[oyuncuAdi]:0}, bitis:Date.now()+15000, odulVerildi:false };
+      maclar[mac.id]=mac; oyuncununMaci[bekleyenOyuncu]=mac.id; oyuncununMaci[oyuncuAdi]=mac.id;
+      bekleyenOyuncu=null;
+      return cevapGonder(res,200,{durum:"mactasin", mac:macDurumu(mac,oyuncuAdi)});
+    }
+    bekleyenOyuncu = oyuncuAdi;
+    return cevapGonder(res,200,{durum:"rakip-bekleniyor"});
+  }
+  if (req.method==="POST" && yol==="/vs-tikla") {
+    const mac = maclar[oyuncununMaci[oyuncuAdi]];
+    if (!mac) return cevapGonder(res,400,{hata:"Macta degilsin"});
+    if (Date.now() < mac.bitis) mac.skorlar[oyuncuAdi] += 1; else maciBitir(mac);
+    return cevapGonder(res,200,{mac:macDurumu(mac,oyuncuAdi), kazanan:mac.kazanan||null});
+  }
+  if (req.method==="GET" && yol==="/vs-durum") {
+    const mac = maclar[oyuncununMaci[oyuncuAdi]];
+    if (!mac) return cevapGonder(res,200,{durum:bekleyenOyuncu===oyuncuAdi?"rakip-bekleniyor":"macta-degilsin"});
+    if (Date.now() >= mac.bitis) maciBitir(mac);
+    return cevapGonder(res,200,{durum:"mactasin", mac:macDurumu(mac,oyuncuAdi), kazanan:mac.kazanan||null});
+  }
 
- // Admin paneli: sadece MertTech
- if(yol.startsWith("/admin/")){
-  if(ad!==ADMIN)return cevap(res,403,{hata:"Admin değilsin"});
-  if(req.method==="GET"&&yol==="/admin/oyuncular")
-   return cevap(res,200,{liste:Object.values(v.oyuncular).map(x=>({ad:x.ad,para:x.para,
-    kupa:x.kupa,yildiz:x.yildiz,banli:!!x.banli,passTur:passAktif(x)?x.passTur:null,
-    takimKodu:x.takimKodu}))});
-  const g=await govde(req),hedef=v.oyuncular[g.ad];
-  if(!hedef)return cevap(res,404,{hata:"Böyle bir oyuncu yok"});
-  if(yol==="/admin/para-gonder"){
-   const miktar=Number(g.miktar);if(!miktar)return cevap(res,400,{hata:"Miktar yaz"});
-   hedef.para=Math.max(0,hedef.para+miktar);}
-  else if(yol==="/admin/pass-gonder"){
-   if(g.tur==="kaldir"){hedef.passTur=null;hedef.passBitis=null;}
-   else if(g.tur==="pass"){hedef.passTur="pass";hedef.passBitis=Date.now()+5*60000;}
-   else if(g.tur==="passplus"){hedef.passTur="passplus";hedef.passBitis=Date.now()+15*60000;}
-   else if(g.tur==="altin"){hedef.passTur="passplus";hedef.passBitis=Date.now()+30*60000;}
-   else if(g.tur==="sinirsiz"){hedef.passTur="sinirsiz";hedef.passBitis=null;}
-   else return cevap(res,400,{hata:"Pass türü yanlış"});}
-  else if(yol==="/admin/ban"){hedef.banli=!!g.banli;
-   if(hedef.banli)for(const t in oturumlar)if(oturumlar[t]===hedef.ad)delete oturumlar[t];}
-  else return cevap(res,404,{hata:"Böyle bir admin yolu yok"});
-  kaydet(v);return cevap(res,200,{mesaj:"Oldu",oyuncu:bilgi(o,v)});
- }
+  // ---------- Admin ----------
+  if (yol.startsWith("/admin/")) {
+    if (!adminMi) return cevapGonder(res,403,{hata:"Admin degilsin"});
+    if (req.method==="GET" && yol==="/admin/oyuncular") {
+      const liste = Object.values(veriler.oyuncular).map(o=>({ ad:o.ad, para:o.para,
+        kupa:o.kupa, yildiz:o.yildiz, passTur:passAktif(o), takimKodu:o.takimKodu, banli:!!o.banli }));
+      return cevapGonder(res,200,{liste});
+    }
+    const govde = await govdeOku(req);
+    const hedef = veriler.oyuncular[govde.ad];
+    if (!hedef) return cevapGonder(res,400,{hata:"Boyle bir oyuncu yok"});
+    if (yol==="/admin/para-gonder") {
+      const miktar = Number(govde.miktar);
+      if (!miktar) return cevapGonder(res,400,{hata:"Miktar yaz"});
+      hedef.para += miktar; hedef.toplamKazanc += Math.max(0,miktar);
+    } else if (yol==="/admin/pass-gonder") {
+      if (govde.tur==="kaldir") { hedef.passTur=null; hedef.passBitis=null; }
+      else if (govde.tur==="sinirsiz") { hedef.passTur="sinirsiz"; hedef.passBitis=null; }
+      else if (govde.tur==="pass") { hedef.passTur="pass"; hedef.passBitis=Date.now()+5*60000; }
+      else if (govde.tur==="altin") { hedef.passTur="passplus"; hedef.passBitis=Date.now()+30*60000; }
+      else { hedef.passTur="passplus"; hedef.passBitis=Date.now()+15*60000; }
+    } else if (yol==="/admin/ban") {
+      hedef.banli = !!govde.banli;
+    } else return cevapGonder(res,404,{hata:"Boyle bir yol yok"});
+    kaydet(hedef);
+    return cevapGonder(res,200,{mesaj:"Oldu"});
+  }
 
- return cevap(res,404,{hata:"Böyle bir yol yok"});
-}).listen(PORT,()=>console.log("Sunucu calisiyor: "+PORT));
+  return cevapGonder(res,404,{hata:"Boyle bir yol yok"});
+});
+
+kasayaBaglan().then(() =>
+  sunucu.listen(PORT, () => console.log("Sunucu calisiyor: " + PORT)));
